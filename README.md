@@ -50,11 +50,24 @@ verify.mjs 在模拟 DOM 中执行实际发布包，检查站内链接、章节�
 
 content/anchors.json 每篇对应一个固定编号列表，顺序与正文逐行一致。修改一行文字保留原编号。插入一行时在相同位置插入从未使用的新编号，移动段落时带上其编号。不要重排编号或复用已删除的编号。人物章节同时调整 profiles.json。文稿首行保留编号 0。
 
+### 发布新故事
+
+从最新 main 新建 feat/ 分支，运行 npm ci。准备 UTF-8 纯文本，首行为标题，正文每段一行。原稿放在仓库外。若第二行是题注，加 --caption。
+
+```sh
+npm run article -- ../story.txt --caption --slug my-story --summary "故事简介" --dry-run
+npm run article -- ../story.txt --caption --slug my-story --summary "故事简介"
+git diff --check
+git status --short
+```
+
+预检可选。省略 slug 时使用 story-编号，省略 summary 时自动生成公告摘要。同名异稿须加 --alternate-of 原稿编号 --edition 稿名。脚本隔离构建并验证后，一次准备正文、目录、段落编号、补丁版公告和资源清单，仍须检查并提交这五项、发 PR。每篇从最新已发布版本开始，遇并发发文请基于新 main 重新生成。已有文章修订仍按上文维护编号。
+
 ### 合并和发布
 
 - 从最新远端 main 创建独立分支。流程变更使用 ci/，性能改进使用 perf/。每个版本单独提 PR。不要直接推送 main。
-- 提交前执行 npm ci、npm run check 和 git diff --check。docs 仅供本地预览和 Actions 部署。提交 .release-assets.json，CI 自动从线上取回上一版独有资源并核对摘要。避免提交中间构建，重新生成时以主分支已发布的清单为基准。
-- Verify 在 PR 的合并提交及 main 上校验实际提交号、干净构建、产物一致性、桌面 Chromium 和移动视口 WebKit。浏览器测试可用 npx playwright install --with-deps chromium webkit 和 npm run e2e 复现。
+- 代码改动提交前执行 npm ci、npm run check 和 git diff --check。docs 仅供本地预览和 Actions 部署。提交 .release-assets.json，CI 自动从线上取回上一版独有资源并核对摘要。避免提交中间构建，重新生成时以主分支已发布的清单为基准。
+- Verify 在 PR 的合并提交及 main 上校验实际提交号、干净构建、产物一致性。纯故事新增或保留原有目录和段落编号的正文修订，附单次补丁公告与清单时，PR 使用预装 Chrome 检查相关故事，合并后重新构建并校验路由，不重复安装浏览器。其余改动或无法确认范围时执行完整检查，包括桌面 Chromium 和移动视口 WebKit。两条路径均要求 regression 通过。浏览器测试可用 npx playwright install --with-deps chromium webkit 和 npm run e2e 复现。
 - 仅在当前 PR 头提交检查通过、满足审批要求后合并。仓库使用 SHA-256，检出时须使用兼容客户端。
 - GitHub Pages 使用 Verify 的 deploy 作业，在 main 检查通过后发布同一份构建产物。PR 不授予部署权限。Confirm Pages release 在 main 的 Verify 成功后比对线上入口、目录和当前资源。只有线上一致且 main 未变化才创建缺失的版本标签，永不移动已有标签。失败时检查 Actions 记录，修复后重新运行。
 - 回滚通过新分支撤销问题提交并发起 PR，保留公告历史和版本标签。保持 Pages 发布源为 GitHub Actions。
