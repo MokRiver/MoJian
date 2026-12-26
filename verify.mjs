@@ -56,6 +56,7 @@ window.scrollTo = window.scrollBy = () => {};
 window.matchMedia = () => ({ matches: true });
 window.fetch = async (path) => {
   const response = get(path);
+  if (path.endsWith(".svg")) return response;
   const { id, paragraphs } = await response.clone().json();
   docs[id] = paragraphs;
   return response;
@@ -85,6 +86,7 @@ while (todo.length) {
       view.innerHTML.includes('href="#read/'))
   )
     throw Error("updates");
+  if (t === "home") assert($(".pan svg.terrain"));
   if (t === "home" && docs.some(Boolean)) throw Error("eager load");
   if (t.startsWith("read/")) {
     const n = Number(t.split("/")[1]),

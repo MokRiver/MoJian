@@ -451,19 +451,6 @@ h2 {
   line-height: 1.35;
   font-weight: 900;
 }
-.facts {
-  display: flex;
-  gap: 7%;
-  border-block: 1px solid var(--line);
-  padding: 18px 0;
-  margin: 22px 0;
-}
-.facts small {
-  display: block;
-}
-.facts .num {
-  font-size: clamp(28px, 3vw, 48px);
-}
 .feature p {
   margin: 16px 0;
   line-height: 1.9;

@@ -175,9 +175,6 @@
   .feature .num {
     font-size: 25px;
   }
-  .feature .facts {
-    gap: 5%;
-  }
   .reader p {
     line-height: 1.85;
   }
@@ -286,16 +283,10 @@ button:disabled {
   .reader .actions {
     font-size: 14px;
   }
-  .facts {
-    gap: 4%;
-  }
   .readbar {
     font-size: 14px;
   }
   .readbar .btn {
     padding: 0 9px;
-  }
-  .feature .facts > div {
-    font-size: 14px;
   }
 }
