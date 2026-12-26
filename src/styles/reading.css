@@ -1,0 +1,120 @@
+/* V1.2.2: legible mobile metadata without crowding the navigation. */
+@media (max-width: 850px) {
+  nav .nav {
+    min-width: 0;
+  }
+  nav .nav .en {
+    display: none;
+  }
+  .command .en,
+  .category .en,
+  .dial .en,
+  .list .no,
+  .side .row .no {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .category strong {
+    font-size: 15px;
+  }
+  .category .en {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 390px) {
+  .category .en {
+    display: none;
+  }
+  .command .en {
+    font-size: 12px;
+  }
+}
+
+.reader.reference article {
+  font-size: max(16px, calc(var(--fs, 18px) - 1px));
+}
+.reader.reference article p {
+  line-height: 1.78;
+  margin: 0.68em 0;
+}
+.reference article h2 {
+  margin-top: 1.6em;
+  padding: 0.9em 0 0.3em;
+  line-height: 1.5;
+}
+.reference article strong {
+  font-weight: 700;
+}
+.reader.fiction {
+  max-width: 35em;
+}
+.reader.fiction article p {
+  line-height: 2;
+  margin: 0.76em 0;
+  text-indent: 2em;
+}
+.reader.fiction article p:first-of-type {
+  margin-top: 1.6em;
+}
+.reader.fiction article p.caption {
+  text-indent: 0;
+  color: var(--soft);
+  font-size: 0.9em;
+}
+.topicIndex {
+  margin: 1.4em 0;
+  border-block: 1px solid var(--line);
+  padding: 1em 0;
+}
+.topicIndex summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.2em 0;
+}
+.topicIndex div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1em;
+  margin-top: 0.6em;
+}
+.topicIndex a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65em;
+  padding: 0.65em 0.2em;
+  font-size: 1rem;
+  line-height: 1.6;
+  border-top: 1px dotted var(--line);
+  color: inherit;
+}
+.topicIndex a:hover,
+.topicIndex a:focus-visible {
+  background: var(--muted);
+}
+.topicIndex span {
+  font: 14px monospace;
+  color: var(--soft);
+}
+@media (max-width: 600px) {
+  .topicIndex div {
+    grid-template-columns: 1fr;
+  }
+  .reader.fiction article p {
+    line-height: 1.92;
+  }
+  .reference article h2 {
+    font-size: 1.16em;
+  }
+}
+.feature .portrait-note {
+  margin: 1.4em 0;
+  padding-top: 1.15em;
+  border-top: 1px solid var(--line);
+  line-height: 1.9;
+  max-width: 32em;
+  font-size: 1.075rem;
+  color: var(--ink);
+}
+.character-title {
+  font-size: 42px;
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN" data-ef-variant="standard" data-theme="dark">
+  <meta charset="utf-8" /><meta name="referrer" content="no-referrer" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    墨间 / 档案
+  </title>
+  <link rel="stylesheet" href="{{css}}" />
+  <body>
+    <header>
+      <div class="top">
+        <a href="#home" class="logo"><b>墨间</b><span>INK ARCHIVE</span></a>
+        <nav aria-label="主导航"></nav>
+        <div class="tools">
+          <a class="btn" href="#search">搜索</a
+          ><a class="btn" href="#saved">书架</a
+          ><button class="btn" id="theme"></button
+          ><a class="btn" href="#settings">设置</a>
+        </div>
+      </div>
+      <div class="tri"><i></i><i></i><i></i></div>
+      <div id="meter"></div>
+    </header>
+    <div id="msg" role="status"></div>
+    <main id="view" tabindex="-1"></main>
+    <template id="map">{{map}}</template>
+    <script defer src="{{js}}"></script>
+  </body>
+</html>

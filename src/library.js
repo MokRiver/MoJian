@@ -1,0 +1,133 @@
+import { pref } from "./storage.js";
+import { catalog, nameOf, readingIds, docs } from "./catalog.js";
+import { $, btn, cleanPath, safe, plain, heading, section } from "./ui.js";
+import { navigation } from "./routes.js";
+function loadData(k, def) {
+  try {
+    const arr = JSON.parse(pref(k));
+    return arr
+      .filter(
+        (m) =>
+          m &&
+          Number.isInteger(m.n) &&
+          Number.isInteger(m.i) &&
+          m.i >= 0 &&
+          catalog[m.n]?.length > m.i &&
+          (k !== "recent" || (Number.isInteger(m.p) && m.p >= 0 && m.p <= 100)),
+      )
+      .slice(0, 2000);
+  } catch {
+    return def;
+  }
+}
+let marks = loadData("marks", []),
+  recent = loadData("recent", []),
+  toastTimer;
+function toast(text) {
+  clearTimeout(toastTimer);
+  $("#msg").textContent = text;
+  toastTimer = setTimeout(() => ($("#msg").textContent = ""), 1800);
+}
+function resume(id) {
+  const r = id === undefined ? recent[0] : recent.find((r) => r.n === id);
+  if (!r || r.i >= catalog[r.n].length) return "";
+  return (
+    '<div class="line resume"><div><small>上次读到　/　' +
+    r.p +
+    "%</small><strong>" +
+    nameOf(r.n) +
+    "</strong></div>" +
+    btn(cleanPath(r.n, r.i), "继续阅读　→") +
+    "</div>"
+  );
+}
+function currentPart() {
+  let n = +navigation.active.split("/")[1],
+    i = n > 2 ? 1 : 0;
+  for (let el of document.querySelectorAll('article [id^="part"]')) {
+    if (el.getBoundingClientRect().bottom > 164) {
+      i = +el.id.slice(4);
+      break;
+    }
+    i = +el.id.slice(4);
+  }
+  return { n, i };
+}
+function remember() {
+  if (!navigation.active.startsWith("read/")) return;
+  let { n, i } = currentPart(),
+    p = parseInt($("output[aria-label]").textContent) || 0;
+  recent = [{ n, i, p }, ...recent.filter((x) => x.n !== n)].slice(0, 6);
+  pref("recent", JSON.stringify(recent));
+}
+function savedState() {
+  if (!navigation.active.startsWith("read/")) return;
+  let { n, i } = currentPart(),
+    on = marks.some((m) => m.n === n && m.i === i);
+  let b = $("#save");
+  b.textContent = on ? "已标记" : "书签";
+  b.setAttribute("aria-pressed", String(on));
+  b.title = on ? "移除本段书签" : "标记当前段落";
+}
+function toggleMark(n, i) {
+  let at = marks.findIndex((m) => m.n === n && m.i === i);
+  if (at < 0) marks.unshift({ n, i });
+  else marks.splice(at, 1);
+  pref("marks", JSON.stringify(marks));
+  toast(
+    pref("marks") !== JSON.stringify(marks)
+      ? "浏览器未允许保存，书签仅在本次打开时有效"
+      : at < 0
+        ? "已添加段落书签"
+        : "已移除书签",
+  );
+  if (navigation.active === "saved") $("#marked").innerHTML = marked();
+  else savedState();
+}
+function marked() {
+  return marks.length
+    ? marks
+        .map(
+          ({ n, i }) =>
+            '<div class="saved"><a class="row hit" href="#' +
+            cleanPath(n, i) +
+            '"><span>' +
+            nameOf(n) +
+            "　/　第 " +
+            (n < 2 ? readingIds(n).indexOf(i) + 1 : i + 1) +
+            " 段</span><p>" +
+            safe(plain(docs[n][i]).slice(0, 75)) +
+            '</p></a><button class="btn" data-remove="' +
+            n +
+            "/" +
+            i +
+            '">移除</button></div>',
+        )
+        .join("")
+    : '<p class="notice">阅读时点击「书签」，就能在这里找到标记的段落。</p>';
+}
+function library() {
+  return (
+    heading("Reading list", "我的书架") +
+    section("Bookmarks", "书签") +
+    '<div id="marked">' +
+    marked() +
+    "</div>" +
+    section("History", "最近阅读") +
+    (recent.length
+      ? recent.map((r) => resume(r.n)).join("")
+      : '<p class="notice">读过的故事和档案会出现在这里。</p>') +
+    '<p class="sub">书签、阅读进度与偏好仅保存在当前浏览器中。</p>'
+  );
+}
+addEventListener("pagehide", remember);
+
+export {
+  resume,
+  library,
+  currentPart,
+  toggleMark,
+  marks,
+  savedState,
+  remember,
+};

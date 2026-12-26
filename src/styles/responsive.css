@@ -1,0 +1,301 @@
+@media (hover: none) {
+  .primary {
+    background: var(--y);
+    color: var(--black);
+  }
+  .primary:before {
+    background: var(--black);
+  }
+  .primary:active {
+    color: white;
+  }
+}
+@media (max-width: 1080px) {
+  .top,
+  main {
+    width: 94%;
+  }
+  .board {
+    padding: 13px;
+  }
+  .nav {
+    padding: 0 11px;
+  }
+  .dashboard {
+    grid-template-columns: 26% 44% 26%;
+  }
+  .logo span {
+    display: none;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tools .btn {
+    padding: 0 12px;
+  }
+  .portrait {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-around;
+    background: var(--board);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+    gap: 0;
+  }
+  .nav {
+    flex: 1;
+    padding: 7px 0;
+    min-height: 60px;
+    flex-direction: column;
+    font-size: 14px;
+    gap: 2px;
+  }
+  .nav .en {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .nav:after {
+    position: absolute;
+    top: 2px;
+    right: 8px;
+  }
+  .top {
+    min-height: 62px;
+  }
+  .logo b {
+    font-size: 21px;
+  }
+  .tools .btn {
+    font-size: 14px;
+  }
+  .readbar {
+    top: 65px;
+  }
+  main {
+    padding: 22px 0 calc(100px + env(safe-area-inset-bottom));
+    width: 91%;
+  }
+  .dashboard,
+  .feature {
+    grid-template-columns: 100%;
+    gap: 18px;
+  }
+  .dial {
+    grid-row: 1;
+    max-width: 460px;
+  }
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .verse {
+    min-height: 240px;
+  }
+  .art {
+    max-height: 380px;
+  }
+  .title {
+    margin-bottom: 16px;
+  }
+  .list .row {
+    gap: 10px;
+  }
+  .row small {
+    display: none;
+  }
+  .row small + b {
+    margin-left: auto;
+  }
+  .readbar .btn {
+    padding: 0 12px;
+  }
+  .actions,
+  .tabs {
+    gap: 6px;
+  }
+  .actions .btn,
+  .choice {
+    padding: 0 14px;
+  }
+}
+@media (min-width: 851px) {
+  .nav .en {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .side {
+    grid-template-columns: 100%;
+  }
+  .board {
+    padding: 18px;
+  }
+  .board .row {
+    min-height: 56px;
+  }
+  .dial .point {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .east {
+    right: 1%;
+  }
+  .west {
+    left: 4%;
+  }
+  .dial .route {
+    font-size: 18px;
+    padding: 8px 15px;
+  }
+  .dial .en {
+    font-size: 10px;
+  }
+  .north {
+    top: 11%;
+  }
+  .readbar {
+    gap: 4px;
+  }
+  .readbar .btn {
+    font-size: 14px;
+    min-width: 48px;
+  }
+  .settings {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .feature .num {
+    font-size: 25px;
+  }
+  .feature .facts {
+    gap: 5%;
+  }
+  .reader p {
+    line-height: 1.85;
+  }
+  .tools .btn {
+    padding: 0 11px;
+  }
+  .list .no {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+main:focus {
+  outline: none;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+  pointer-events: none;
+}
+.tools .btn:focus-visible,
+.nav:focus-visible {
+  outline-color: var(--y);
+}
+@media (max-width: 390px) {
+  .readbar .btn {
+    padding: 0 9px;
+  }
+  .tools .btn {
+    padding: 0 9px;
+  }
+  .row {
+    gap: 6px;
+  }
+  .list .row {
+    gap: 7px;
+  }
+  .nav .en {
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: reveal 0.36s var(--mech);
+  }
+  @keyframes reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .dial svg {
+    animation: dialIn 0.55s var(--snap);
+  }
+  @keyframes dialIn {
+    from {
+      opacity: 0;
+      transform: rotate(-12deg) scale(0.94);
+    }
+  }
+  .feature .art,
+  .feature .verse {
+    animation: reveal 0.4s var(--mech);
+  }
+}
+.reader {
+  word-break: normal;
+}
+.dial .point:focus-visible,
+.route:focus-visible {
+  outline-color: #161616;
+}
+@media (min-width: 851px) and (max-width: 1040px) {
+  .side .row {
+    gap: 6px;
+  }
+  .side .row small {
+    display: none;
+  }
+  .side .row small + b {
+    margin-left: auto;
+  }
+  .side .row {
+    font-size: 14px;
+  }
+  .side .row .no {
+    font-size: 10px;
+  }
+  .side .board h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 420px) {
+  .reader .actions {
+    font-size: 14px;
+  }
+  .facts {
+    gap: 4%;
+  }
+  .readbar {
+    font-size: 14px;
+  }
+  .readbar .btn {
+    padding: 0 9px;
+  }
+  .feature .facts > div {
+    font-size: 14px;
+  }
+}
