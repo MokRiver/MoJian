@@ -35,6 +35,18 @@ function wireMap() {
     y = 0,
     moved = false,
     start;
+  const toggle = $("#mapMode");
+  function setExploring(enabled) {
+    d.classList.toggle("exploring", enabled);
+    toggle.textContent = enabled ? "完成" : "拖动地图";
+    $("#mapHint").textContent = enabled
+      ? "单指拖动，双指缩放"
+      : "上下滑动浏览首页";
+    points.clear();
+    moved = false;
+    d.classList.remove("drag");
+  }
+  toggle.onclick = () => setExploring(!d.classList.contains("exploring"));
   const pos = (e) => {
     let r = d.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -73,6 +85,11 @@ function wireMap() {
   d.ondragstart = (e) => e.preventDefault();
   d.onpointerdown = (e) => {
     if (e.button !== 0) return;
+    // Let the browser scroll before a finger moves, including on map links.
+    if (e.pointerType === "touch" && !d.classList.contains("exploring")) {
+      moved = false;
+      return;
+    }
     if (!points.size) {
       moved = false;
       start = pos(e);
@@ -121,6 +138,7 @@ function wireMap() {
   }
   const act = (v) => {
     if (v === "0") {
+      setExploring(false);
       x = y = 0;
       z = 1;
       render();

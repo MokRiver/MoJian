@@ -1,0 +1,67 @@
+import { test, expect } from "@playwright/test";
+
+test.use({
+  hasTouch: true,
+  isMobile: true,
+  viewport: { width: 390, height: 844 },
+});
+
+test("地图默认让页面滚动，完成和复位都能退出操作", async ({ page }) => {
+  await page.goto("/");
+  const dial = page.locator(".dial");
+  const toggle = page.locator("#mapMode");
+  await expect(toggle).toBeVisible();
+  await expect(dial).toHaveCSS("touch-action", "auto");
+  await toggle.tap();
+  await expect(dial).toHaveCSS("touch-action", "none");
+  await page.locator('[data-zoom="+"]').tap();
+  await toggle.tap();
+  await expect(dial).toHaveCSS("touch-action", "auto");
+  await expect(page.locator("#zoomVal")).toHaveText("125%");
+  await toggle.tap();
+  await page.locator('[data-zoom="0"]').tap();
+  await expect(dial).toHaveCSS("touch-action", "auto");
+  await expect(page.locator("#zoomVal")).toHaveText("100%");
+  await page.locator(".dial .route").tap();
+  await expect(page.locator("#part7")).toBeInViewport();
+});
+
+// Chromium can dispatch a native swipe. WebKit covers touch targets and mode changes above.
+test("在地图上滑动时只有当前操作对象移动", async ({ page, browserName }) => {
+  test.skip(
+    browserName !== "chromium",
+    "Native multi-step touch input requires Chromium",
+  );
+  const session = await page.context().newCDPSession(page);
+  for (const explore of [false, true]) {
+    await page.goto("/");
+    await page.locator(".pan svg.terrain").waitFor();
+    if (explore) await page.locator("#mapMode").tap();
+    const dial = page.locator(".dial");
+    await dial.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    const box = await dial.boundingBox();
+    const x = Math.round(box.x + box.width * 0.37),
+      y = Math.round(box.y + box.height * 0.65);
+    const scroll = () => page.evaluate(() => window.scrollY);
+    const pan = () => page.locator(".pan").evaluate((el) => el.style.transform);
+    const before = await scroll(),
+      transform = await pan();
+    const touch = (type, dy) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x, y: y - dy }],
+      });
+    await touch("touchStart", 0);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", i * 12);
+    await touch("touchEnd", 96);
+    if (explore) {
+      await expect.poll(pan).not.toBe(transform);
+      expect(await scroll()).toBe(before);
+    } else {
+      await expect.poll(scroll).toBeGreaterThan(before + 20);
+      expect(await pan()).toBe(transform);
+    }
+  }
+});
