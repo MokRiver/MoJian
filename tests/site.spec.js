@@ -27,3 +27,31 @@ test("搜索与浏览器后退", async ({ page }) => {
   await page.goBack();
   await expect(page.locator("#searchInput")).toHaveValue("墨鱼");
 });
+
+test("再次选择同一章节仍定位到标题", async ({ page }) => {
+  await page.goto("/#read/0/34");
+  await expect(page.locator("#part34")).toBeInViewport();
+  await page.locator(".topicIndex summary").click();
+  await page.locator('.topicIndex a[href="#read/0/34"]').click();
+  await expect(page.locator("#part34")).toBeInViewport();
+});
+
+test("单篇网络失败仍可查看书架", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "ink.marks",
+      JSON.stringify([
+        { n: 1, i: 4 },
+        { n: 2, i: 5 },
+      ]),
+    ),
+  );
+  await page.route("**/articles/1-*.json", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/#saved");
+  await expect(page.locator("#marked a")).toHaveCount(2);
+  await expect(page.locator("#marked p").first()).toContainText("摘要暂不可用");
+  await page.locator("#marked a").last().click();
+  await expect(page.locator("#part5")).toBeInViewport();
+});

@@ -11,11 +11,11 @@ const titles = catalog.map((x) => x.title),
 const count = (n) => catalog[n].words.toLocaleString("zh-CN") + " 字";
 // Paragraph IDs remain in source order, independent of the reading sequence.
 function readingIds(n) {
-  const ids = docs[n].map((_, i) => i);
+  const ids = catalog[n].parts;
   if (!profiles[n]) return ids;
   const order = [0, 1, 2, ...profiles[n].flat()];
   return order.length === ids.length &&
-    order.every((i) => docs[n][i] !== undefined) &&
+    order.every((i) => ids.includes(i)) &&
     new Set(order).size === ids.length
     ? order
     : ids;
@@ -57,7 +57,11 @@ async function loadDoc(n) {
           !a.paragraphs.every((x) => typeof x === "string")
         )
           throw Error("version");
-        docs[n] = a.paragraphs;
+        if (a.paragraphs.length !== catalog[n].parts.length)
+          throw Error("paragraph count");
+        docs[n] = Object.fromEntries(
+          catalog[n].parts.map((part, i) => [part, a.paragraphs[i]]),
+        );
       })().finally(() => inflight.delete(n)),
     );
   return inflight.get(n);

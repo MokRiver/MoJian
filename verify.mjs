@@ -151,7 +151,47 @@ $("#searchInput").value = "墨鱼";
 $("#searchInput").dispatchEvent(new window.Event("input", { bubbles: true }));
 await tick();
 assert($('#hits a[href^="#read/5/"]'));
+await visit("read/0/34");
+let destination;
+window.scrollTo = (_, y) => {
+  destination = y;
+};
+$("#part34").getBoundingClientRect = () => ({ top: 800, bottom: 830 });
+$('a[href="#read/0/34"]').click();
+assert.equal(destination, 634);
+await visit("read/3/0");
+assert($("#part1"));
 window.close();
+const offline = new JSDOM(html, {
+  url: "https://example.org/mojian/#saved",
+  runScripts: "outside-only",
+}).window;
+offline.matchMedia = () => ({ matches: true });
+offline.scrollTo = () => {};
+offline.localStorage.setItem(
+  "ink.marks",
+  JSON.stringify([
+    { n: 1, i: 4 },
+    { n: 2, i: 5 },
+  ]),
+);
+offline.localStorage.setItem(
+  "ink.recent",
+  JSON.stringify([{ n: 3, i: 2, p: 50 }]),
+);
+offline.fetch = async (path) =>
+  path.includes("/1-") ? new Response("", { status: 503 }) : get(path);
+offline.eval(script);
+await tick();
+assert.equal(offline.document.querySelectorAll("#marked a").length, 2);
+assert(offline.document.querySelector(".resume"));
+assert.equal(
+  offline.document
+    .querySelectorAll("#marked p")[1]
+    .textContent.includes("暂不可用"),
+  false,
+);
+offline.close();
 console.log("routes", seen.size);
 const editions = [...releases].reverse();
 let last;

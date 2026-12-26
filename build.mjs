@@ -10,6 +10,8 @@ function add(file, data) {
   resources.set(file, data);
 }
 add("catalog.json", JSON.stringify(catalog));
+// Stable paragraph IDs are public. Insert new IDs alongside new lines, never renumber.
+const anchors = JSON.parse(read("content/anchors.json"));
 const summaries = catalog.map(
   ({ id, title, version, alternateOf, category }, i) => {
     if (
@@ -28,6 +30,15 @@ const summaries = catalog.map(
       lines = text.split("\n");
     if (lines.length < 2 || (i >= 3 && title !== lines[0]))
       throw Error("Invalid article " + i);
+    const parts = anchors[id];
+    if (
+      !parts ||
+      parts.length !== lines.length ||
+      new Set(parts).size !== lines.length ||
+      parts.some((x) => !Number.isSafeInteger(x) || x < 0 || x > 9999999) ||
+      parts[0] !== 0
+    )
+      throw Error("Invalid paragraph IDs for " + id);
     const rev = digest(text);
     add(
       "articles/" + i + "-" + rev + ".json",
@@ -40,6 +51,7 @@ const summaries = catalog.map(
       alternateOf,
       category,
       rev,
+      parts,
       length: lines.length,
       words: lines
         .slice(i < 3 ? 0 : 1)

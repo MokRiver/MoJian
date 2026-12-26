@@ -35,7 +35,8 @@ async function results() {
     num = 0;
   if (q)
     docs.forEach((lines, n) =>
-      lines.forEach((x, i) => {
+      readingIds(n).forEach((i, position) => {
+        const x = lines[i];
         let t = plain(x),
           at = t.toLowerCase().indexOf(q.toLowerCase());
         if (at < 0) return;
@@ -48,7 +49,7 @@ async function results() {
           '"><span>' +
           nameOf(n) +
           "　/　第 " +
-          (n < 2 ? readingIds(n).indexOf(i) + 1 : i + 1) +
+          (position + 1) +
           " 段</span><p>" +
           (a ? "…" : "") +
           safe(t.slice(a, at)) +

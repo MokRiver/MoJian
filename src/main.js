@@ -75,7 +75,8 @@ async function draw(restore) {
     view.className = "";
     view.textContent = "载入中…";
     try {
-      await Promise.all(ids.map(loadDoc));
+      if (screen === "saved") await Promise.allSettled(ids.map(loadDoc));
+      else await Promise.all(ids.map(loadDoc));
     } catch {
       if (seq === requestSeq)
         view.innerHTML =
@@ -170,7 +171,12 @@ function change(restore = false) {
 function go(to) {
   if (view.classList.contains("leave")) return;
   if (to === navigation.active) {
-    scrollTo(0, 0);
+    const part = to.split("/")[2];
+    const anchor = part && $("#part" + part);
+    scrollTo(
+      0,
+      anchor ? anchor.getBoundingClientRect().top + scrollY - 166 : 0,
+    );
     return;
   }
   stack.push(navigation.active);
