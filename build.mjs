@@ -1,3 +1,4 @@
+import { validateCatalog, readingOrder } from "./src/model.ts";
 import { build } from "esbuild";
 import path from "node:path";
 import fs from "node:fs";
@@ -9,72 +10,71 @@ const digest = (s) => createHash("sha256").update(s).digest("hex");
 function add(file, data) {
   resources.set(file, data);
 }
+validateCatalog(catalog);
+const profiles = JSON.parse(read("content/profiles.json"));
 add("catalog.json", JSON.stringify(catalog));
 // Stable paragraph IDs are public. Insert new IDs alongside new lines, never renumber.
 const anchors = JSON.parse(read("content/anchors.json"));
-const summaries = catalog.map(
-  ({ id, title, version, alternateOf, category }, i) => {
-    if (
-      id !== i ||
-      ![title, version].every(
-        (x) => typeof x === "string" && x.length < 100 && !/[<>&"']/.test(x),
-      ) ||
-      !title ||
-      (alternateOf != null &&
-        (!Number.isInteger(alternateOf) ||
-          alternateOf < 3 ||
-          alternateOf >= id))
-    )
-      throw Error("Invalid entry " + i);
-    const text = read("content/" + i + ".txt").replaceAll("\r", ""),
-      lines = text.split("\n");
-    if (lines.length < 2 || (i >= 3 && title !== lines[0]))
-      throw Error("Invalid article " + i);
-    const parts = anchors[id];
-    if (
-      !parts ||
-      parts.length !== lines.length ||
-      new Set(parts).size !== lines.length ||
-      parts.some((x) => !Number.isSafeInteger(x) || x < 0 || x > 9999999) ||
-      parts[0] !== 0
-    )
-      throw Error("Invalid paragraph IDs for " + id);
-    const rev = digest(text);
-    add(
-      "articles/" + i + "-" + rev + ".json",
-      JSON.stringify({ id, title, version, rev, paragraphs: lines }),
-    );
-    return {
-      id,
-      title,
-      version,
-      alternateOf,
-      category,
-      rev,
-      parts,
-      length: lines.length,
-      words: lines
-        .slice(i < 3 ? 0 : 1)
-        .join("")
-        .replace(/[\s*#]/g, "").length,
-      chapters: lines.filter((x) => x.startsWith("#")).length,
-      excerpt:
-        lines
-          .slice(i === 4 ? 2 : 1)
-          .find((x) => x.trim())
-          ?.slice(0, 110) || "",
-    };
-  },
-);
+const summaries = catalog.map((entry, i) => {
+  const { id, title, version, category } = entry;
+  const story = category === "stories";
+  const text = read("content/" + i + ".txt").replaceAll("\r", ""),
+    lines = text.split("\n");
+  if (lines.length < 2 || (story && title !== lines[0]))
+    throw Error("Invalid article " + i);
+  const parts = anchors[id];
+  if (
+    !parts ||
+    parts.length !== lines.length ||
+    new Set(parts).size !== lines.length ||
+    parts.some((x) => !Number.isSafeInteger(x) || x < 0 || x > 9999999) ||
+    parts[0] !== 0
+  )
+    throw Error("Invalid paragraph IDs for " + id);
+  if (category === "people" && ![0, 1, 2].every((p) => parts.includes(p)))
+    throw Error("Incomplete profile " + id);
+  if (entry.caption != null && !parts.includes(entry.caption))
+    throw Error("Invalid caption " + id);
+  const order = readingOrder(parts, profiles[id]);
+  const portrait = entry.portrait
+    ? asset(
+        path.extname(entry.portrait).slice(1),
+        fs.readFileSync(path.join("src/assets", entry.portrait)),
+      )
+    : undefined;
+  const rev = digest(text);
+  add(
+    "articles/" + i + "-" + rev + ".json",
+    JSON.stringify({ id, title, version, rev, paragraphs: lines }),
+  );
+  return {
+    ...entry,
+    portrait,
+    order,
+    rev,
+    parts,
+    length: lines.length,
+    words: lines
+      .slice(story ? 1 : 0)
+      .join("")
+      .replace(/[\s*#]/g, "").length,
+    chapters: lines.filter((x) => x.startsWith("#")).length,
+    excerpt:
+      lines
+        .filter((_, idx) => idx > 0 && parts[idx] !== entry.caption)
+        .find((x) => x.trim())
+        ?.slice(0, 110) || "",
+  };
+});
 
 function asset(ext, data) {
   const file = "assets/" + digest(data).slice(0, 24) + "." + ext;
   add(file, data);
   return "./" + file;
 }
-const art = asset("jpg", fs.readFileSync("src/assets/inkwu.jpg"));
+
 const bundle = await build({
-  entryPoints: ["src/main.js"],
+  entryPoints: ["src/main.ts"],
   bundle: true,
   write: false,
   target: "es2020",
@@ -82,7 +82,6 @@ const bundle = await build({
   define: {
     __CATALOG__: JSON.stringify(summaries),
     __TERRAIN__: JSON.stringify(asset("svg", read("src/assets/terrain.svg"))),
-    __ART__: JSON.stringify(art),
   },
 });
 const styles = ["base", "responsive", "library", "layout", "reading"]
@@ -146,7 +145,9 @@ for (const dir of ["articles", "assets"]) {
     if (
       !resources.has(key) &&
       !previous.includes(key) &&
-      /^(?:[0-9a-f]{24}\.(?:css|js|jpg|svg)|\d+-[0-9a-f]{64}\.json)$/.test(file)
+      /^(?:[0-9a-f]{24}\.(?:css|js|jpg|png|webp|svg)|\d+-[0-9a-f]{64}\.json)$/.test(
+        file,
+      )
     )
       fs.unlinkSync("docs/" + key);
   }

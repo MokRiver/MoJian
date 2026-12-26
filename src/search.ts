@@ -1,5 +1,13 @@
-import { heading, safe, $, plain, cleanPath } from "./ui.js";
-import { docs, catalog, loadDoc, nameOf, readingIds } from "./catalog.js";
+import { heading, safe, $, plain, cleanPath } from "./ui.ts";
+import {
+  firstBody,
+  isStory,
+  docs,
+  catalog,
+  loadDoc,
+  nameOf,
+  readingIds,
+} from "./catalog.ts";
 let query = "",
   searchSeq = 0;
 function searchPage() {
@@ -20,12 +28,12 @@ function searchPage() {
 async function results() {
   let seq = ++searchSeq;
   if (query.trim() && docs.some((x) => !x)) {
-    $("#hits").textContent = "正在载入全文…";
+    $("#hits")!.textContent = "正在载入全文…";
     try {
       await Promise.all(catalog.map((c) => loadDoc(c.id)));
     } catch {
       if (seq === searchSeq && $("#hits"))
-        $("#hits").textContent = "载入失败，请稍后刷新重试。";
+        $("#hits")!.textContent = "载入失败，请稍后刷新重试。";
       return;
     }
     if (seq !== searchSeq || !$("#hits")) return;
@@ -36,7 +44,7 @@ async function results() {
   if (q)
     docs.forEach((lines, n) =>
       readingIds(n).forEach((i, position) => {
-        const x = lines[i];
+        const x = lines![i];
         let t = plain(x),
           at = t.toLowerCase().indexOf(q.toLowerCase());
         if (at < 0) return;
@@ -45,7 +53,7 @@ async function results() {
           b = Math.min(t.length, at + q.length + 48);
         html +=
           '<a class="row hit" href="#' +
-          cleanPath(n, n > 2 && !i ? 1 : i) +
+          cleanPath(n, isStory(n) && !i ? firstBody(n) : i) +
           '"><span>' +
           nameOf(n) +
           "　/　第 " +
@@ -61,7 +69,7 @@ async function results() {
           "</p></a>";
       }),
     );
-  $("#hits").innerHTML =
+  $("#hits")!.innerHTML =
     '<div class="result sub" role="status">' +
     (q
       ? num
@@ -72,24 +80,25 @@ async function results() {
     html;
 }
 document.addEventListener("input", (e) => {
-  if (e.target.id === "searchInput") {
+  if (e.target instanceof HTMLInputElement && e.target.id === "searchInput") {
     query = e.target.value;
     results();
   }
 });
 document.addEventListener("submit", (e) => {
-  if (e.target.id === "findForm") {
+  if (e.target instanceof HTMLFormElement && e.target.id === "findForm") {
     e.preventDefault();
-    query = $("#searchInput").value;
+    query = document.querySelector<HTMLInputElement>("#searchInput")!.value;
     results();
   }
 });
 document.addEventListener("click", (e) => {
+  if (!(e.target instanceof Element)) return;
   let b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.term) {
     query = b.dataset.term;
-    $("#searchInput").value = query;
+    document.querySelector<HTMLInputElement>("#searchInput")!.value = query;
     results();
   }
 });

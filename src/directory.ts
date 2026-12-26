@@ -5,10 +5,11 @@ import {
   titles,
   version,
   allStories,
-} from "./catalog.js";
-import { safe, btn, heading, section, row } from "./ui.js";
-import { categories, notice, sections, groups } from "./home.js";
-import { resume } from "./library.js";
+  editions,
+} from "./catalog.ts";
+import { safe, btn, heading, section, row } from "./ui.ts";
+import { categories, notice, sections, groups } from "./home.ts";
+import { resume } from "./library.ts";
 function stories() {
   return (
     '<div class="shelf">' +
@@ -27,8 +28,8 @@ function stories() {
           safe(catalog[n].excerpt) +
           '</p><div class="actions">' +
           btn("read/" + n, "阅读" + version(n) + "　↗", "primary") +
-          allStories
-            .filter((i) => catalog[i].alternateOf === n)
+          editions(n)
+            .map((c) => c.id)
             .map((i) => btn("read/" + i, "阅读" + version(i)))
             .join("") +
           "</div></div>",
@@ -51,8 +52,7 @@ function filesPage() {
             .map(
               (c, i) =>
                 row("read/" + c.id, i + 1, c.title, count(c.id)) +
-                catalog
-                  .filter((v) => v.alternateOf === c.id)
+                editions(c.id)
                   .map((v) => btn("read/" + v.id, v.title + " / " + v.version))
                   .join(""),
             )

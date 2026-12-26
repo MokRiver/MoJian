@@ -1,10 +1,11 @@
-import { pref } from "./storage.js";
-import { catalog, nameOf, readingIds, docs } from "./catalog.js";
-import { $, btn, cleanPath, safe, plain, heading, section } from "./ui.js";
-import { navigation } from "./routes.js";
-function loadData(k, def) {
+import { pref } from "./storage.ts";
+import { firstBody, catalog, nameOf, readingIds, docs } from "./catalog.ts";
+import { $, btn, cleanPath, safe, plain, heading, section } from "./ui.ts";
+import { navigation } from "./routes.ts";
+type Position = { n: number; i: number; p?: number };
+function loadData(k: "recent" | "marks", def: Position[]): Position[] {
   try {
-    const arr = JSON.parse(pref(k));
+    const arr = JSON.parse(pref(k) ?? "[]") as Position[];
     return arr
       .filter(
         (m) =>
@@ -13,7 +14,11 @@ function loadData(k, def) {
           Number.isInteger(m.i) &&
           m.i >= 0 &&
           catalog[m.n]?.parts.includes(m.i) &&
-          (k !== "recent" || (Number.isInteger(m.p) && m.p >= 0 && m.p <= 100)),
+          (k !== "recent" ||
+            (m.p !== undefined &&
+              Number.isInteger(m.p) &&
+              m.p >= 0 &&
+              m.p <= 100)),
       )
       .slice(0, 2000);
   } catch {
@@ -22,13 +27,13 @@ function loadData(k, def) {
 }
 let marks = loadData("marks", []),
   recent = loadData("recent", []),
-  toastTimer;
-function toast(text) {
+  toastTimer: number | undefined;
+function toast(text: string) {
   clearTimeout(toastTimer);
-  $("#msg").textContent = text;
-  toastTimer = setTimeout(() => ($("#msg").textContent = ""), 1800);
+  $("#msg")!.textContent = text;
+  toastTimer = setTimeout(() => ($("#msg")!.textContent = ""), 1800);
 }
-function resume(id) {
+function resume(id?: number) {
   const r = id === undefined ? recent[0] : recent.find((r) => r.n === id);
   if (!r || !catalog[r.n].parts.includes(r.i)) return "";
   return (
@@ -43,7 +48,7 @@ function resume(id) {
 }
 function currentPart() {
   let n = +navigation.active.split("/")[1],
-    i = n > 2 ? 1 : 0;
+    i = firstBody(n);
   for (let el of document.querySelectorAll('article [id^="part"]')) {
     if (el.getBoundingClientRect().bottom > 164) {
       i = +el.id.slice(4);
@@ -56,7 +61,7 @@ function currentPart() {
 function remember() {
   if (!navigation.active.startsWith("read/")) return;
   let { n, i } = currentPart(),
-    p = parseInt($("output[aria-label]").textContent) || 0;
+    p = parseInt($("output[aria-label]")?.textContent ?? "0") || 0;
   recent = [{ n, i, p }, ...recent.filter((x) => x.n !== n)].slice(
     0,
     catalog.length,
@@ -67,12 +72,12 @@ function savedState() {
   if (!navigation.active.startsWith("read/")) return;
   let { n, i } = currentPart(),
     on = marks.some((m) => m.n === n && m.i === i);
-  let b = $("#save");
+  let b = $("#save")!;
   b.textContent = on ? "已标记" : "书签";
   b.setAttribute("aria-pressed", String(on));
   b.title = on ? "移除本段书签" : "标记当前段落";
 }
-function toggleMark(n, i) {
+function toggleMark(n: number, i: number) {
   let at = marks.findIndex((m) => m.n === n && m.i === i);
   if (at < 0) marks.unshift({ n, i });
   else marks.splice(at, 1);
@@ -84,7 +89,7 @@ function toggleMark(n, i) {
         ? "已添加段落书签"
         : "已移除书签",
   );
-  if (navigation.active === "saved") $("#marked").innerHTML = marked();
+  if (navigation.active === "saved") $("#marked")!.innerHTML = marked();
   else savedState();
 }
 function marked() {
@@ -100,7 +105,7 @@ function marked() {
             (readingIds(n).indexOf(i) + 1) +
             " 段</span><p>" +
             (docs[n]
-              ? safe(plain(docs[n][i]).slice(0, 75))
+              ? safe(plain(docs[n]![i]).slice(0, 75))
               : "摘要暂不可用，点击重试阅读") +
             '</p></a><button class="btn" data-remove="' +
             n +

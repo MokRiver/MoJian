@@ -3,42 +3,63 @@
     "id": 0,
     "title": "墨何",
     "version": "",
-    "category": "people"
+    "category": "people",
+    "slug": "mohe",
+    "alias": "people",
+    "label": "INKWU",
+    "portrait": "inkwu.jpg",
+    "alt": "墨何的着衣兽人形态"
   },
   {
     "id": 1,
     "title": "墨鱼",
     "version": "",
-    "category": "people"
+    "category": "people",
+    "slug": "moyu",
+    "alias": "orca",
+    "label": "INKORCA",
+    "verse": [
+      "纸上千重浪",
+      "人间一盏茶"
+    ]
   },
   {
     "id": 2,
     "title": "世界观与共同年表",
     "version": "",
-    "category": "world"
+    "category": "world",
+    "slug": "world",
+    "label": "CHRONOLOGY"
   },
   {
     "id": 3,
     "title": "同路",
     "version": "修订稿",
-    "category": "stories"
+    "category": "stories",
+    "slug": "tonglu"
   },
   {
     "id": 4,
     "title": "瓶中山",
     "version": "修订稿",
-    "category": "stories"
+    "category": "stories",
+    "slug": "pingzhongshan",
+    "caption": 1,
+    "sample": true
   },
   {
     "id": 5,
     "title": "同路",
     "version": "重写稿",
-    "alternateOf": 3
+    "alternateOf": 3,
+    "slug": "tonglu-rewrite",
+    "category": "stories"
   },
   {
     "id": 6,
     "title": "半尺",
     "version": "正文",
-    "category": "stories"
+    "category": "stories",
+    "slug": "banchi"
   }
 ]

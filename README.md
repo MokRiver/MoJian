@@ -22,11 +22,21 @@ python3 -m http.server 8080 --directory docs --bind 127.0.0.1
 | 新增稿件 | content/catalog.json | 按数组下标追加 ID。故事第一行须等于标题，异稿用 alternateOf 指向原稿 |
 | 人物档案阅读顺序 | content/profiles.json | 每组以章节段落编号开头，正文编号保持不变 |
 | 年表与公告 | content/chronology.json、content/releases.json | 公告按新到旧排序，使用三段版本号，只写变更摘要 |
-| 页面结构和导航 | src/index.html、src/main.js、src/routes.js | 新页面同时登记路由与渲染函数 |
-| 页面内容 | src/home.js、directory.js、characters.js、timeline.js、reader.js | 通用组件与文本转义在 src/ui.js |
-| 交互 | src/map.js、search.js、settings.js、library.js | 偏好、书签和进度由 storage.js 保存到当前浏览器 |
-| 数据 | src/catalog.js | 读取构建摘要，按需请求文章，合并并发请求 |
+| 页面结构和导航 | src/index.html、src/main.ts、src/routes.ts | 新页面同时登记路由与渲染函数 |
+| 页面内容 | src/home.ts、directory.ts、characters.ts、timeline.ts、reader.ts | 通用组件与文本转义在 src/ui.ts |
+| 交互 | src/map.ts、search.ts、settings.ts、library.ts | 偏好、书签和进度由 storage.ts 保存到当前浏览器 |
+| 数据 | src/catalog.ts | 读取构建摘要，按需请求文章，合并并发请求 |
 | 视觉资源 | src/assets、src/styles | CSS 层叠顺序在 build.mjs 中声明 |
+
+## 添加角色与文章
+
+1. 在 `content/catalog.json` 末尾追加记录。保留已有 ID。新增角色示例为 `{"id":7,"slug":"new-character","title":"角色名","category":"people","version":""}`。按实际下一个 ID 填写。slug 用小写字母开头，可用数字和短横线，发布后保持不变。
+2. 新建对应的 `content/7.txt`，为每行在 `content/anchors.json` 登记固定编号。人物前 3 行依次为题记、身份、简介，对应 0、1、2。章节标题以 # 开头。默认按源文件顺序阅读，需要自定义章节排序时再配置 profiles.json。
+3. 可选的 portrait 为 src/assets 下的 jpg、png 或 webp 文件名，alt 为图片描述，verse 为无图时展示的短句数组。可用 `#character/new-character` 访问。旧入口 `#people`、`#orca` 保留。
+4. 世界设定用 world，故事用 stories，故事需填写 version。异稿的 alternateOf 指向首稿，caption 为题注固定编号。首页地图和专题链接在 content/navigation.json 中调整。
+5. 执行 `npm run check`，包含严格 TypeScript 检查、发布包回归和隔离的内容扩展测试。临时构建自动清理，不进入 docs。
+
+前端模块位于 src，类型和目录校验在 src/model.ts。通用人物页组件、庭院地图组件位于 src/components。构建及测试脚本使用 Node.js 24 运行。
 
 ## 数据和发布
 
