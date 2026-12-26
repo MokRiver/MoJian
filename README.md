@@ -35,3 +35,7 @@ build.mjs 校验稿件，将文章输出为带内容哈希的 JSON，并使用 e
 verify.mjs 在模拟 DOM 中执行实际发布包，检查站内链接、章节锚点、全文搜索、书签、返回入口、公告版本与逐篇正文。地图触控和移动端排版仍需真机检查。
 
 从最新 main 建立 feat/、fix/、refactor/ 或 docs/ 分支。执行 npm run check，核对 git diff 后将源码、锁文件和 docs 一并提交。使用 Conventional Commits，经 Pull Request 合并，发布提交标记 v主版本.次版本.修订号。勿直接编辑 docs 或强推 main。
+
+### 段落编号
+
+content/anchors.json 每篇对应一个固定编号列表，顺序与正文逐行一致。修改一行文字保留原编号。插入一行时在相同位置插入从未使用的新编号，移动段落时带上其编号。不要重排编号或复用已删除的编号。人物章节同时调整 profiles.json。文稿首行保留编号 0。

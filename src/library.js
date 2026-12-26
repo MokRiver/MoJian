@@ -12,7 +12,7 @@ function loadData(k, def) {
           Number.isInteger(m.n) &&
           Number.isInteger(m.i) &&
           m.i >= 0 &&
-          catalog[m.n]?.length > m.i &&
+          catalog[m.n]?.parts.includes(m.i) &&
           (k !== "recent" || (Number.isInteger(m.p) && m.p >= 0 && m.p <= 100)),
       )
       .slice(0, 2000);
@@ -30,7 +30,7 @@ function toast(text) {
 }
 function resume(id) {
   const r = id === undefined ? recent[0] : recent.find((r) => r.n === id);
-  if (!r || r.i >= catalog[r.n].length) return "";
+  if (!r || !catalog[r.n].parts.includes(r.i)) return "";
   return (
     '<div class="line resume"><div><small>上次读到　/　' +
     r.p +
@@ -57,7 +57,10 @@ function remember() {
   if (!navigation.active.startsWith("read/")) return;
   let { n, i } = currentPart(),
     p = parseInt($("output[aria-label]").textContent) || 0;
-  recent = [{ n, i, p }, ...recent.filter((x) => x.n !== n)].slice(0, 6);
+  recent = [{ n, i, p }, ...recent.filter((x) => x.n !== n)].slice(
+    0,
+    catalog.length,
+  );
   pref("recent", JSON.stringify(recent));
 }
 function savedState() {
@@ -94,9 +97,11 @@ function marked() {
             '"><span>' +
             nameOf(n) +
             "　/　第 " +
-            (n < 2 ? readingIds(n).indexOf(i) + 1 : i + 1) +
+            (readingIds(n).indexOf(i) + 1) +
             " 段</span><p>" +
-            safe(plain(docs[n][i]).slice(0, 75)) +
+            (docs[n]
+              ? safe(plain(docs[n][i]).slice(0, 75))
+              : "摘要暂不可用，点击重试阅读") +
             '</p></a><button class="btn" data-remove="' +
             n +
             "/" +
