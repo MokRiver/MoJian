@@ -1,5 +1,6 @@
 {
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "esbuild": "0.28.2",
     "jsdom": "31.3.0",
     "prettier": "3.10.3"
@@ -10,7 +11,8 @@
     "build": "node build.mjs",
     "test": "node verify.mjs",
     "check": "npm run build && npm test",
-    "format": "prettier --write \"src/**/*.{js,css,html}\" \"*.mjs\""
+    "format": "prettier --write \"src/**/*.{js,css,html}\" \"*.mjs\"",
+    "e2e": "playwright test"
   },
   "private": true
 }
