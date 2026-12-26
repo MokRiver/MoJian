@@ -27,17 +27,7 @@ jobs:
           git checkout --detach FETCH_HEAD
           version=$(jq -er '.[0][0]' content/releases.json)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          url=https://mokriver.github.io/MoJian/
-          for i in $(seq 1 20); do
-            if curl --fail --silent --show-error --max-time 15 "$url" -o /tmp/live && cmp -s docs/index.html /tmp/live; then break; fi
-            sleep 10
-          done
-          cmp docs/index.html /tmp/live
-          jq -r '"catalog.json", .current[]' .release-assets.json | while read -r file; do
-            [[ "$file" == catalog.json || "$file" =~ ^(assets|articles)/[a-z0-9.-]+$ ]]
-            curl -fsS --max-time 15 "$url$file" -o /tmp/live
-            cmp "docs/$file" /tmp/live
-          done
+          node scripts/release.mjs verify
           echo "version=v$version" >> "$GITHUB_OUTPUT"
   tag:
     needs: confirm
@@ -62,10 +52,3 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$commit"
           }
           tag_if_missing "$VERSION" "$REV"
-          # Backfill only the four known main-branch release commits.
-          if [[ "$VERSION" == v1.3.6 ]]; then
-            tag_if_missing v1.3.2 82612f0a23be7f4702ab2a183c38ff8e9742bd99fc8d74a59407ed7d84f57196
-            tag_if_missing v1.3.3 22ad210158171294a8bb6a0bc65fd2c972dce501b8d73cab1dfc33c4f2a98500
-            tag_if_missing v1.3.4 5347625e7203f56112830f3e26112ac42d0bd56ad712438c3f1f8d91896dec33
-            tag_if_missing v1.3.5 053ab0ee38cc502b684b4772f98f7ec04254c70f6f355a3090ac509683ab01eb
-          fi
