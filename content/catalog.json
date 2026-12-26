@@ -61,5 +61,13 @@
     "version": "正文",
     "category": "stories",
     "slug": "banchi"
+  },
+  {
+    "id": 7,
+    "title": "纸上有鱼",
+    "version": "正文",
+    "category": "stories",
+    "slug": "zhishangyouyu",
+    "caption": 1
   }
 ]
