@@ -3,16 +3,18 @@
     "@playwright/test": "1.66.1",
     "esbuild": "0.28.2",
     "jsdom": "31.3.0",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
   },
   "name": "mojian",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node verify.mjs",
-    "check": "npm run build && npm test",
-    "format": "prettier --write \"src/**/*.{js,css,html}\" \"*.mjs\"",
-    "e2e": "playwright test"
+    "test": "node verify.mjs && node scripts/verify-extension.mjs",
+    "check": "npm run typecheck && npm run build && npm test",
+    "format": "prettier --write \"src/**/*.{ts,js,css,html}\" \"*.mjs\" \"scripts/*.mjs\"",
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "private": true
 }

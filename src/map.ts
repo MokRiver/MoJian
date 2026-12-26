@@ -1,7 +1,8 @@
-import { $ } from "./ui.js";
+import { $ } from "./ui.ts";
 // Inline only after visiting Home, so SVG colors still follow the theme.
-let terrain;
-async function mountTerrain(layer) {
+declare const __TERRAIN__: string;
+let terrain: Promise<Element> | undefined;
+async function mountTerrain(layer: HTMLElement) {
   try {
     terrain ??= fetch(__TERRAIN__, { signal: AbortSignal.timeout(15000) }).then(
       async (response) => {
@@ -20,26 +21,26 @@ async function mountTerrain(layer) {
     terrain = undefined;
     if (layer.isConnected)
       layer
-        .closest(".dial")
+        .closest(".dial")!
         .setAttribute("aria-label", "地图背景未加载，地点链接仍可用");
   }
 }
 function wireMap() {
-  const d = $(".dial"),
-    layer = $(".pan");
+  const d = $(".dial")!,
+    layer = $(".pan")!;
   if (!d || !layer) return;
   mountTerrain(layer);
-  const points = new Map();
+  const points = new Map<number, [number, number]>();
   let z = 1,
     x = 0,
     y = 0,
     moved = false,
-    start;
-  const toggle = $("#mapMode");
-  function setExploring(enabled) {
+    start: [number, number];
+  const toggle = $("#mapMode")!;
+  function setExploring(enabled: boolean) {
     d.classList.toggle("exploring", enabled);
     toggle.textContent = enabled ? "完成" : "拖动地图";
-    $("#mapHint").textContent = enabled
+    $("#mapHint")!.textContent = enabled
       ? "单指拖动，双指缩放"
       : "上下滑动浏览首页";
     points.clear();
@@ -47,7 +48,7 @@ function wireMap() {
     d.classList.remove("drag");
   }
   toggle.onclick = () => setExploring(!d.classList.contains("exploring"));
-  const pos = (e) => {
+  const pos = (e: MouseEvent): [number, number] => {
     let r = d.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
@@ -59,10 +60,10 @@ function wireMap() {
     y = Math.min(high, Math.max(low, y));
     layer.style.transform =
       "translate(" + x + "px," + y + "px) scale(" + z + ")";
-    layer.style.setProperty("--inv", 1 / z);
-    $("#zoomVal").textContent = Math.round(z * 100) + "%";
+    layer.style.setProperty("--inv", String(1 / z));
+    $("#zoomVal")!.textContent = Math.round(z * 100) + "%";
   }
-  function zoom(f, a = d.clientWidth / 2, b = a) {
+  function zoom(f: number, a = d.clientWidth / 2, b = a) {
     let next = Math.min(5, Math.max(1, z * f));
     x = a - ((a - x) * next) / z;
     y = b - ((b - y) * next) / z;
@@ -96,7 +97,7 @@ function wireMap() {
     }
     points.set(e.pointerId, pos(e));
     if (points.size > 1) moved = true;
-    e.target.setPointerCapture(e.pointerId);
+    if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId);
     d.classList.add("drag");
   };
   d.onpointermove = (e) => {
@@ -129,14 +130,15 @@ function wireMap() {
     true,
   );
   d.ondblclick = (e) => {
-    if (!e.target.closest("a")) zoom(z >= 5 ? 0.2 : 1.5, ...pos(e));
+    if (e.target instanceof Element && !e.target.closest("a"))
+      zoom(z >= 5 ? 0.2 : 1.5, ...pos(e));
   };
   if (typeof ResizeObserver !== "undefined") {
     window.inkObserver?.disconnect();
     window.inkObserver = new ResizeObserver(render);
     window.inkObserver.observe(d);
   }
-  const act = (v) => {
+  const act = (v: string) => {
     if (v === "0") {
       setExploring(false);
       x = y = 0;
@@ -145,8 +147,8 @@ function wireMap() {
     } else zoom(v === "+" ? 1.25 : 0.8);
   };
   document
-    .querySelectorAll("[data-zoom]")
-    .forEach((b) => (b.onclick = () => act(b.dataset.zoom)));
+    .querySelectorAll<HTMLButtonElement>("[data-zoom]")
+    .forEach((b) => (b.onclick = () => act(b.dataset.zoom!)));
   d.onkeydown = (e) => {
     if (["+", "-", "=", "0"].includes(e.key)) act(e.key === "=" ? "+" : e.key);
     else if (e.key.startsWith("Arrow")) {

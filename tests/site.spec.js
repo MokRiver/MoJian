@@ -74,3 +74,23 @@ test("正文直达不请求地形图，回到首页后加载地图", async ({ pa
   expect(after.width).toBe(frame.width);
   await expect(page.locator(".pan")).toHaveAttribute("style", /scale\(1\.25\)/);
 });
+
+test("人物短链接、方向键切换和旧书签兼容", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ink.marks", JSON.stringify([{ n: 0, i: 34 }]));
+    localStorage.setItem(
+      "ink.recent",
+      JSON.stringify([{ n: 1, i: 44, p: 60 }]),
+    );
+  });
+  await page.goto("/#character/mohe");
+  await expect(page.locator(".character-title")).toHaveText("墨何");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".character-title")).toHaveText("墨鱼");
+  await expect(page).toHaveURL(/#orca$/);
+  await page.goto("/#saved");
+  await expect(page.locator("#marked a")).toHaveAttribute("href", "#read/0/34");
+  await expect(page.locator(".resume a")).toHaveAttribute("href", "#read/1/44");
+  await page.locator("#marked a").click();
+  await expect(page.locator("#part34")).toBeInViewport();
+});

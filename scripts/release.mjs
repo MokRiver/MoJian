@@ -11,7 +11,7 @@ if (!["restore", "verify"].includes(mode))
 const root = "https://mokriver.github.io/MoJian/";
 async function checked(path) {
   if (
-    !/^(?:index\.html|catalog\.json|assets\/[0-9a-f]{24}\.(?:jpg|svg|css|js)|articles\/\d+-[0-9a-f]{64}\.json)$/.test(
+    !/^(?:index\.html|catalog\.json|assets\/[0-9a-f]{24}\.(?:jpg|png|webp|svg|css|js)|articles\/\d+-[0-9a-f]{64}\.json)$/.test(
       path,
     )
   )

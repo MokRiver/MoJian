@@ -35,13 +35,15 @@ for (const c of catalog) {
     paragraphs.join("\n"),
     fs.readFileSync("content/" + c.id + ".txt", "utf8").replaceAll("\r", ""),
   );
-  assert(!script.includes(paragraphs.join("\n").slice(150, 250)));
+  const sample = paragraphs.join("\n").slice(150, 250);
+  if (sample.length === 100) assert(!script.includes(sample));
 }
 
 import { JSDOM } from "jsdom";
 import { setImmediate as tick } from "node:timers/promises";
 const data = (name) =>
   JSON.parse(fs.readFileSync("content/" + name + ".json", "utf8"));
+const anchors = data("anchors");
 const profiles = data("profiles"),
   releases = data("releases");
 const { window } = new JSDOM(html, {
@@ -92,8 +94,13 @@ while (todo.length) {
     const n = Number(t.split("/")[1]),
       html = view.innerHTML;
     if (
-      !html.includes(n < 3 ? "reader reference" : "reader fiction") ||
-      html.includes('class="topicIndex"') !== n < 3
+      !html.includes(
+        catalog[n].category !== "stories"
+          ? "reader reference"
+          : "reader fiction",
+      ) ||
+      html.includes('class="topicIndex"') !==
+        (catalog[n].category !== "stories")
     )
       throw Error("reader mode " + t);
     const ids = Array.from(html.matchAll(/id="part([0-9]+)"/g), (m) =>
@@ -101,21 +108,23 @@ while (todo.length) {
     );
     if (
       new Set(ids).size !== ids.length ||
-      ids.length !== docs[n].length - (n > 2 ? 1 : 0)
+      ids.length !==
+        docs[n].length - (catalog[n].category === "stories" ? 1 : 0)
     )
       throw Error("lost paragraphs " + t);
     if (
-      n < 2 &&
+      profiles[n] &&
       (!profiles[n].flat().every((id, j) => ids[j + 3] === id) ||
-        ids.filter((i) => docs[n][i].startsWith("#")).join() !==
-          profiles[n].map((g) => g[0]).join())
+        ids
+          .filter((i) => docs[n][anchors[n].indexOf(i)].startsWith("#"))
+          .join() !== profiles[n].map((g) => g[0]).join())
     )
       throw Error("profile order");
     if (t.split("/").length === 3 && !ids.includes(Number(t.split("/")[2])))
       throw Error("missing anchor");
   }
   if (
-    ["people", "orca"].includes(t) &&
+    (t === "people" || t === "orca" || t.startsWith("character/")) &&
     (/身高|体重|class="facts"/.test(view.innerHTML) ||
       !view.innerHTML.includes("portrait-note"))
   )
@@ -143,7 +152,20 @@ while (todo.length) {
     todo.push(link[1]);
 }
 
-for (const c of catalog) assert(seen.has("read/" + c.id));
+for (const c of catalog) {
+  assert(seen.has("read/" + c.id));
+  if (c.category === "people") {
+    const path = c.alias ?? "character/" + c.slug;
+    assert(seen.has(path), path);
+    await visit(path);
+    assert.equal($(".character-title").textContent, c.title);
+    assert.equal(
+      $('.character-tabs .choice[aria-current="page"]').hash,
+      "#" + path,
+    );
+    assert(seen.has("toc/" + c.id));
+  }
+}
 await visit("read/0");
 $("#save").click();
 await visit("saved");
@@ -163,6 +185,27 @@ $('a[href="#read/0/34"]').click();
 assert.equal(destination, 634);
 await visit("read/3/0");
 assert($("#part1"));
+await visit("character/mohe");
+assert.equal($(".character-title").textContent, "墨何");
+await visit("character/moyu");
+assert.equal($(".character-title").textContent, "墨鱼");
+if (process.env.TEST_PERSON_ID) {
+  const id = Number(process.env.TEST_PERSON_ID);
+  await visit("stories");
+  assert(!view.textContent.includes("测试角色"));
+  assert(view.textContent.includes("测试故事"));
+  await visit("search");
+  $("#searchInput").value = "独立检索标记";
+  $("#searchInput").dispatchEvent(new window.Event("input", { bubbles: true }));
+  await tick();
+  assert.equal($("#hits a").hash, "#read/" + id + "/4");
+  await visit("read/" + id + "/4");
+  assert.equal($("#part4").textContent, "独立检索标记");
+  $("#save").click();
+  await visit("saved");
+  assert($('#marked a[href="#read/' + id + '/4"]'));
+  assert($('.resume a[href="#read/' + id + '/4"]'));
+}
 window.close();
 const offline = new JSDOM(html, {
   url: "https://example.org/mojian/#saved",

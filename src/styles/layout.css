@@ -587,3 +587,9 @@ nav .nav .en {
   margin-left: 1rem;
   font-size: 0.9rem;
 }
+
+.character-tabs {
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 6px;
+}

@@ -1,10 +1,10 @@
-import { chapters, docs, nameOf, count } from "./catalog.js";
-const $ = (s) => document.querySelector(s),
-  view = $("#view");
+import { chapters, paragraphs, isStory } from "./catalog.ts";
+const $ = (s: string) => document.querySelector<HTMLElement>(s),
+  view = $("#view")!;
 const tri = '<div class="tri"><i></i><i></i><i></i></div>';
-const btn = (path, label, cl = "") =>
+const btn = (path: string, label: string, cl = "") =>
   '<a class="btn ' + cl + '" href="#' + path + '">' + label + "</a>";
-const heading = (en, cn, meta = "") =>
+const heading = (en: string, cn: string, meta = "") =>
   '<div class="line title"><div><span class="en">// ' +
   en +
   "</span><h1>" +
@@ -12,7 +12,7 @@ const heading = (en, cn, meta = "") =>
   "</h1></div>" +
   meta +
   "</div>";
-const row = (path, i, txt, meta = "") =>
+const row = (path: string, i: number, txt: string, meta = "") =>
   '<a class="row" href="#' +
   path +
   '"><span class="no">No.' +
@@ -22,8 +22,8 @@ const row = (path, i, txt, meta = "") =>
   "</span><small>" +
   meta +
   "</small><b>↗</b></a>";
-function topicIndex(n) {
-  if (n > 2) return "";
+function topicIndex(n: number) {
+  if (isStory(n)) return "";
   return (
     '<details class="topicIndex"><summary>章节索引 · ' +
     chapters(n).length +
@@ -38,16 +38,16 @@ function topicIndex(n) {
           '"><span>' +
           String(k + 1).padStart(2, "0") +
           "</span>" +
-          safe(chapterName(docs[n][i])) +
+          safe(chapterName(paragraphs(n)[i])) +
           "</a>",
       )
       .join("") +
     "</div></details>"
   );
 }
-const chapterName = (x) =>
+const chapterName = (x: string) =>
   x.replace(/^#+\s*/, "").replace(/^[一二三四五六七八九十]+　/, "");
-function board(en, cn, html) {
+function board(en: string, cn: string, html: string) {
   return (
     '<div class="board"><span class="en">// ' +
     en +
@@ -58,18 +58,15 @@ function board(en, cn, html) {
     "</div>"
   );
 }
-function list(a) {
-  return a.map((i) => row("read/" + i, i + 1, nameOf(i), count(i))).join("");
-}
-const safe = (s) =>
+const safe = (s: unknown) =>
   String(s)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const plain = (x) => x.replace(/^#+ */, "").replaceAll("**", "").trim();
-const cleanPath = (n, i) => "read/" + n + "/" + i;
-function section(en, title, link = "") {
+const plain = (x: string) => x.replace(/^#+ */, "").replaceAll("**", "").trim();
+const cleanPath = (n: number, i: number) => "read/" + n + "/" + i;
+function section(en: string, title: string, link = "") {
   return (
     '<div class="line section"><div><span class="en">// ' +
     en +

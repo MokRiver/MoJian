@@ -1,65 +1,68 @@
-import { heading, btn, row, safe, chapterName, tri, topicIndex } from "./ui.js";
+import { profilePath } from "./model.ts";
+import { heading, btn, row, safe, chapterName, tri, topicIndex } from "./ui.ts";
 import {
   keys,
   titles,
   chapters,
-  docs,
+  paragraphs,
+  isStory,
+  editions,
   catalog,
   nextDoc,
   count,
   version,
   readingIds,
-} from "./catalog.js";
-import { navigation } from "./routes.js";
-function toc(n) {
+} from "./catalog.ts";
+import { navigation } from "./routes.ts";
+function toc(n: number) {
   return (
     heading(keys[n], titles[n], btn("read/" + n, "从头阅读")) +
     chapters(n)
       .map((i, k) =>
-        row("read/" + n + "/" + i, k + 1, safe(chapterName(docs[n][i]))),
+        row("read/" + n + "/" + i, k + 1, safe(chapterName(paragraphs(n)[i]))),
       )
       .join("")
   );
 }
 
-function editionLinks(id) {
-  const original = catalog[id].alternateOf ?? id;
-  const others = catalog.filter(
-    (c) => c.id !== id && (c.alternateOf ?? c.id) === original,
-  );
+function editionLinks(id: number) {
+  const others = editions(id);
   if (!others.length) return "";
   return `<div class="articleNav">${others.map((c) => btn("read/" + c.id, "切换至" + c.version + "　↗")).join("")}</div>`;
 }
 
-function paragraph(id, index) {
-  if (id > 2 && index === 0) return "";
-  const line = docs[id][index];
+function paragraph(id: number, index: number) {
+  if (isStory(id) && index === 0) return "";
+  const line = paragraphs(id)[index];
   if (line.startsWith("#"))
     return `<h2 id="part${index}">${safe(line.replace(/^#+ /, ""))}</h2>`;
-  const caption = id === 4 && index === 1 ? ' class="caption"' : "";
+  const caption = index === catalog[id].caption ? ' class="caption"' : "";
   const text = safe(line).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   return `<p${caption} id="part${index}">${text}</p>`;
 }
 
-function reader(id) {
-  const fallback = ["people", "orca", "world"][id] ?? "stories";
+function reader(id: number) {
+  const fallback =
+    catalog[id].category === "people"
+      ? profilePath(catalog[id])
+      : catalog[id].category;
   const back =
     navigation.previous && navigation.previous !== navigation.active
       ? navigation.previous
       : fallback;
   const next = nextDoc(id);
-  return `<div class="reader ${id < 3 ? "reference" : "fiction"}">
+  return `<div class="reader ${!isStory(id) ? "reference" : "fiction"}">
  <div class="readbar">
  <button class="btn" id="back" data-to="${back}">← 返回</button>
  <button id="save" class="btn" aria-pressed="false">书签</button>
- ${id < 3 ? btn("toc/" + id, "目录") : ""}
+ ${!isStory(id) ? btn("toc/" + id, "目录") : ""}
  <output aria-label="阅读进度"></output>
  <button class="btn" aria-label="减小字号" data-delta="-1">A−</button>
  <button class="btn" aria-label="增大字号" data-delta="1">A＋</button>
  </div>
  <article>
  <span class="en">// ${keys[id]}</span><h1>${titles[id]}</h1>${tri}
- <small>${count(id)}${id > 2 ? "　│　" + version(id) : ""}</small>
+ <small>${count(id)}${isStory(id) ? "　│　" + version(id) : ""}</small>
  ${editionLinks(id)}${topicIndex(id)}
  ${readingIds(id)
    .map((i) => paragraph(id, i))
