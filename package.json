@@ -10,11 +10,12 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node verify.mjs && node scripts/verify-extension.mjs",
+    "test": "node verify.mjs && node scripts/verify-extension.mjs && node scripts/test-article.mjs",
     "check": "npm run typecheck && npm run build && npm test",
     "format": "prettier --write \"src/**/*.{ts,js,css,html}\" \"*.mjs\" \"scripts/*.mjs\"",
     "e2e": "playwright test",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "article": "node scripts/article.mjs"
   },
   "private": true
 }

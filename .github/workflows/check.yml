@@ -16,23 +16,40 @@ jobs:
         run: |
           git init --object-format=sha256
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git fetch --no-tags --depth=2 origin "$GITHUB_REF"
           test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - name: Detect article-only changes
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/content-scope.mjs >> "$GITHUB_OUTPUT"
       - name: Validate release workflow shell
         run: |
           ruby -ryaml -e 'YAML.load_file(".github/workflows/release.yml").fetch("jobs").each_value { |job| job.fetch("steps").each { |step| abort unless system("bash", "-n", "-c", step.fetch("run")) } }'
       - run: npm ci
       - run: npm run check
+        if: steps.scope.outputs.articles == ''
+      - name: Verify article build and routes
+        if: steps.scope.outputs.articles != ''
+        run: npm run build && node verify.mjs
       - run: test -z "$(git ls-files docs)" && git diff --exit-code -- .release-assets.json
       - name: Restore verified previous assets
         run: node scripts/release.mjs restore
+        if: steps.scope.outputs.articles == '' || github.event_name != 'pull_request'
+      - name: Smoke test stories in runner Chrome
+        if: github.event_name == 'pull_request'
+        env:
+          ARTICLE_IDS: ${{ steps.scope.outputs.articles || 'latest' }}
+        run: npx playwright test tests/article-smoke.spec.js --project=desktop
       - run: npx playwright install --with-deps chromium webkit
+        if: steps.scope.outputs.articles == ''
       - run: npm run e2e
+        if: steps.scope.outputs.articles == ''
       - name: Upload tested site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
