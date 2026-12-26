@@ -81,6 +81,7 @@ const bundle = await build({
   minify: true,
   define: {
     __CATALOG__: JSON.stringify(summaries),
+    __TERRAIN__: JSON.stringify(asset("svg", read("src/assets/terrain.svg"))),
     __ART__: JSON.stringify(art),
   },
 });
@@ -90,7 +91,6 @@ const styles = ["base", "responsive", "library", "layout", "reading"]
 const slots = {
   css: asset("css", styles),
   js: asset("js", bundle.outputFiles[0].contents),
-  map: read("src/assets/terrain.svg"),
 };
 const html = read("src/index.html").replace(
   /{{(\w+)}}/g,
@@ -109,13 +109,32 @@ for (const [file, data] of resources) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, data);
 }
-// Remove only generated files whose hashes are no longer referenced.
-for (const dir of ["articles", "assets"])
+
+// Keep one prior deployment for tabs opened while a release is rolling out.
+// Rebuilding the same release must not advance the retention window.
+const manifestPath = ".release-assets.json";
+const current = [...resources.keys()]
+  .filter((x) => x.startsWith("assets/") || x.startsWith("articles/"))
+  .sort();
+const published = fs.existsSync(manifestPath)
+  ? JSON.parse(read(manifestPath))
+  : null;
+const previous =
+  published && JSON.stringify(current) === JSON.stringify(published.current)
+    ? published.previous
+    : (published?.current ?? []);
+fs.writeFileSync(
+  manifestPath,
+  JSON.stringify({ current, previous }, null, 2) + "\n",
+);
+for (const dir of ["articles", "assets"]) {
   for (const file of fs.readdirSync("docs/" + dir)) {
     const key = dir + "/" + file;
     if (
       !resources.has(key) &&
-      /^(?:[0-9a-f]{24}\.(?:css|js|jpg)|\d+-[0-9a-f]{64}\.json)$/.test(file)
+      !previous.includes(key) &&
+      /^(?:[0-9a-f]{24}\.(?:css|js|jpg|svg)|\d+-[0-9a-f]{64}\.json)$/.test(file)
     )
       fs.unlinkSync("docs/" + key);
   }
+}

@@ -1,8 +1,34 @@
 import { $ } from "./ui.js";
+// Inline only after visiting Home, so SVG colors still follow the theme.
+let terrain;
+async function mountTerrain(layer) {
+  try {
+    terrain ??= fetch(__TERRAIN__, { signal: AbortSignal.timeout(15000) }).then(
+      async (response) => {
+        if (!response.ok) throw Error("terrain");
+        const svg = new DOMParser().parseFromString(
+          await response.text(),
+          "image/svg+xml",
+        ).documentElement;
+        if (svg.localName !== "svg") throw Error("terrain");
+        return svg;
+      },
+    );
+    const svg = await terrain;
+    if (layer.isConnected) layer.prepend(document.importNode(svg, true));
+  } catch {
+    terrain = undefined;
+    if (layer.isConnected)
+      layer
+        .closest(".dial")
+        .setAttribute("aria-label", "地图背景未加载，地点链接仍可用");
+  }
+}
 function wireMap() {
   const d = $(".dial"),
     layer = $(".pan");
   if (!d || !layer) return;
+  mountTerrain(layer);
   const points = new Map();
   let z = 1,
     x = 0,

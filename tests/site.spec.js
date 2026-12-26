@@ -55,3 +55,22 @@ test("单篇网络失败仍可查看书架", async ({ page }) => {
   await page.locator("#marked a").last().click();
   await expect(page.locator("#part5")).toBeInViewport();
 });
+
+test("正文直达不请求地形图，回到首页后加载地图", async ({ page }) => {
+  const requested = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith(".svg")) requested.push(r.url());
+  });
+  await page.goto("/#read/3");
+  await expect(page.locator("article")).toBeVisible();
+  expect(requested).toHaveLength(0);
+  await page.locator(".logo").click();
+  await expect(page.locator(".pan svg.terrain")).toBeVisible();
+  expect(requested).toHaveLength(1);
+  const ring = page.locator(".bezel");
+  const frame = await ring.boundingBox();
+  await page.locator('[data-zoom="+"]').click();
+  const after = await ring.boundingBox();
+  expect(after.width).toBe(frame.width);
+  await expect(page.locator(".pan")).toHaveAttribute("style", /scale\(1\.25\)/);
+});

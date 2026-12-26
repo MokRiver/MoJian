@@ -1,4 +1,4 @@
-import { safe, heading, btn, board, row, $, section } from "./ui.js";
+import { safe, heading, btn, board, row, section } from "./ui.js";
 import { art, catalog } from "./catalog.js";
 import releases from "../content/releases.json";
 function notice() {
@@ -52,7 +52,6 @@ function home() {
     ) +
     "</div>" +
     '<div class="atlas"><div class="dial" tabindex="0" aria-label="庭院地图"><svg class="bezel" viewBox="0 0 700 700" aria-hidden="true"><circle class="ring" cx="350" cy="350" r="328" pathLength="100" stroke-dasharray="19 1 8 1 29 1 12 1 27 1"/><circle class="ring" cx="350" cy="350" r="343" pathLength="360" stroke-dasharray=".22 1.78"/></svg><div class="viewport"><div class="pan">' +
-    $("#map").innerHTML +
     '<a class="route" href="#read/2/7"><span class="en">Courtyard</span>庭院 ↗</a>' +
     btn("read/0/34", "自然保护区", "point north") +
     btn("read/1/37", "记忆深处", "point east") +
