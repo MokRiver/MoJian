@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3"
+  },
+  "name": "mojian",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node verify.mjs",
+    "check": "npm run build && npm test",
+    "format": "prettier --write \"src/**/*.{js,css,html}\" \"*.mjs\""
+  },
+  "private": true
+}
