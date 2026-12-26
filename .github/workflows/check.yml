@@ -28,7 +28,9 @@ jobs:
           ruby -ryaml -e 'YAML.load_file(".github/workflows/release.yml").fetch("jobs").each_value { |job| job.fetch("steps").each { |step| abort unless system("bash", "-n", "-c", step.fetch("run")) } }'
       - run: npm ci
       - run: npm run check
-      - run: test -z "$(git status --porcelain -- docs .release-assets.json)"
+      - run: test -z "$(git ls-files docs)" && git diff --exit-code -- .release-assets.json
+      - name: Restore verified previous assets
+        run: node scripts/release.mjs restore
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
       - name: Upload tested site

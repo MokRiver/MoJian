@@ -123,9 +123,22 @@ const previous =
   published && JSON.stringify(current) === JSON.stringify(published.current)
     ? published.previous
     : (published?.current ?? []);
+const hashes = Object.fromEntries(
+  ["index.html", "catalog.json", ...current].map((file) => [
+    file,
+    digest(resources.get(file)),
+  ]),
+);
+for (const file of previous) {
+  if (!hashes[file]) {
+    const hash = published.hashes?.[file];
+    if (!hash) throw Error("Missing previous checksum for " + file);
+    hashes[file] = hash;
+  }
+}
 fs.writeFileSync(
   manifestPath,
-  JSON.stringify({ current, previous }, null, 2) + "\n",
+  JSON.stringify({ current, previous, hashes }, null, 2) + "\n",
 );
 for (const dir of ["articles", "assets"]) {
   for (const file of fs.readdirSync("docs/" + dir)) {
