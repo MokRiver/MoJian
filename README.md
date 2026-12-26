@@ -39,3 +39,12 @@ verify.mjs 在模拟 DOM 中执行实际发布包，检查站内链接、章节�
 ### 段落编号
 
 content/anchors.json 每篇对应一个固定编号列表，顺序与正文逐行一致。修改一行文字保留原编号。插入一行时在相同位置插入从未使用的新编号，移动段落时带上其编号。不要重排编号或复用已删除的编号。人物章节同时调整 profiles.json。文稿首行保留编号 0。
+
+### 合并和发布
+
+- 从最新远端 main 创建独立分支。流程变更使用 ci/，性能改进使用 perf/。每个版本单独提 PR。不要直接推送 main。
+- 提交前执行 npm ci、npm run check 和 git diff --check。构建时提交 .release-assets.json 和 docs，保留当前及上一版哈希资源。避免提交中间构建，重新生成时以主分支已发布的清单为基准。
+- Verify 在 PR 的合并提交及 main 上校验实际提交号、干净构建、产物一致性、桌面 Chromium 和移动视口 WebKit。浏览器测试可用 npx playwright install --with-deps chromium webkit 和 npm run e2e 复现。
+- 仅在当前 PR 头提交检查通过、满足审批要求后合并。仓库使用 SHA-256，检出时须使用兼容客户端。
+- GitHub Pages 继续从 main 的 docs 发布。Confirm Pages release 在 main 的 Verify 成功后比对线上入口、目录和当前资源。只有线上一致且 main 未变化才创建缺失的版本标签，永不移动已有标签。失败时检查 Actions 记录，修复后重新运行。
+- 回滚通过新分支撤销问题提交并发起 PR，保留公告历史和版本标签。切换 Pages 发布源并验证前不得移除 docs。
