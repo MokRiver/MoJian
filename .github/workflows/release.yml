@@ -1,0 +1,71 @@
+name: Confirm Pages release
+on:
+  workflow_run:
+    workflows: [Verify]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  confirm:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.compare.outputs.version }}
+    steps:
+      - name: Compare the live page with the verified main revision
+        id: compare
+        env:
+          REV: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin refs/heads/main
+          test "$(git rev-parse FETCH_HEAD)" = "$REV"
+          git checkout --detach FETCH_HEAD
+          version=$(jq -er '.[0][0]' content/releases.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          url=https://mokriver.github.io/MoJian/
+          for i in $(seq 1 20); do
+            if curl --fail --silent --show-error --max-time 15 "$url" -o /tmp/live && cmp -s docs/index.html /tmp/live; then break; fi
+            sleep 10
+          done
+          cmp docs/index.html /tmp/live
+          jq -r '"catalog.json", .current[]' .release-assets.json | while read -r file; do
+            [[ "$file" == catalog.json || "$file" =~ ^(assets|articles)/[a-z0-9.-]+$ ]]
+            curl -fsS --max-time 15 "$url$file" -o /tmp/live
+            cmp "docs/$file" /tmp/live
+          done
+          echo "version=v$version" >> "$GITHUB_OUTPUT"
+  tag:
+    needs: confirm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create a missing tag without moving existing tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.confirm.outputs.version }}
+          REV: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$REV"
+          tag_if_missing() {
+            local tag="$1" commit="$2"
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+              echo "Preserving existing tag $tag"
+              return
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$commit"
+          }
+          tag_if_missing "$VERSION" "$REV"
+          # Backfill only the four known main-branch release commits.
+          if [[ "$VERSION" == v1.3.6 ]]; then
+            tag_if_missing v1.3.2 82612f0a23be7f4702ab2a183c38ff8e9742bd99fc8d74a59407ed7d84f57196
+            tag_if_missing v1.3.3 22ad210158171294a8bb6a0bc65fd2c972dce501b8d73cab1dfc33c4f2a98500
+            tag_if_missing v1.3.4 5347625e7203f56112830f3e26112ac42d0bd56ad712438c3f1f8d91896dec33
+            tag_if_missing v1.3.5 053ab0ee38cc502b684b4772f98f7ec04254c70f6f355a3090ac509683ab01eb
+          fi

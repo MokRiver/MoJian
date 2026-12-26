@@ -23,8 +23,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Validate release workflow shell
+        run: |
+          ruby -ryaml -e 'YAML.load_file(".github/workflows/release.yml").fetch("jobs").each_value { |job| job.fetch("steps").each { |step| abort unless system("bash", "-n", "-c", step.fetch("run")) } }'
       - run: npm ci
       - run: npm run check
-      - run: test -z "$(git status --porcelain -- docs)"
+      - run: test -z "$(git status --porcelain -- docs .release-assets.json)"
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
