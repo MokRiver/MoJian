@@ -31,3 +31,26 @@ jobs:
       - run: test -z "$(git status --porcelain -- docs .release-assets.json)"
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
+      - name: Upload tested site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - name: Publish verified artifact
+        id: site
+        uses: actions/deploy-pages@v4
