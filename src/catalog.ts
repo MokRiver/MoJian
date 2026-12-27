@@ -35,12 +35,9 @@ export const allStories = catalog.filter((c) => isStory(c.id)).map((c) => c.id);
 export const primaryStories = allStories
   .filter((id) => catalog[id].alternateOf == null)
   .reverse();
+export const storyRoot = (id: number) => catalog[id].alternateOf ?? id;
 export const editions = (id: number) =>
-  catalog.filter(
-    (c) =>
-      (c.alternateOf ?? c.id) === (catalog[id].alternateOf ?? id) &&
-      c.id !== id,
-  );
+  catalog.filter((c) => storyRoot(c.id) === storyRoot(id) && c.id !== id);
 const ordered = [
   ...characters.map((c) => c.id),
   ...catalog.filter((c) => c.category === "world").map((c) => c.id),

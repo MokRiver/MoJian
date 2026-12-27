@@ -59,15 +59,7 @@ function home() {
     '<div class="side">' +
     nav.boards
       .map(({ label, title, links }) =>
-        board(
-          safe(label),
-          safe(title),
-          label === "Memory"
-            ? '<details class="reveal"><summary>展开线索 · 含剧透</summary>' +
-                linkRows(links) +
-                "</details>"
-            : linkRows(links),
-        ),
+        board(safe(label), safe(title), linkRows(links)),
       )
       .join("") +
     "</div></div>"

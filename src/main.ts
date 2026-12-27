@@ -24,7 +24,7 @@ import {
   adjacentCharacter,
   resolveRoute,
 } from "./routes.ts";
-import { docs, loadDoc, nameOf } from "./catalog.ts";
+import { docs, loadDoc, nameOf, storyRoot } from "./catalog.ts";
 import { view, btn, $, bottom } from "./ui.ts";
 import { guide } from "./guide.ts";
 import { glossary, wireTerms } from "./glossary.ts";
@@ -181,7 +181,9 @@ function go(to: string, guided = false) {
   // Preserve the guide only within the same story, including its chapter list.
   const { key, id } = resolveRoute(to);
   const keepGuide =
-    (key === "read" || key === "toc") && history.state?.guided === Number(id);
+    (key === "read" || key === "toc") &&
+    Number.isInteger(history.state?.guided) &&
+    storyRoot(Number(id)) === storyRoot(history.state.guided);
   history.pushState(
     guided || keepGuide ? { guided: Number(id) } : {},
     "",

@@ -6,7 +6,7 @@ test("新读者按推荐顺序连读，刷新后保留，直接进入仍按原�
   await page.goto("/");
   await page.getByRole("link", { name: "新读者指南", exact: true }).click();
   await expect(page.locator(".guide-list li")).toHaveCount(5);
-  await expect(page.locator("details p")).toBeHidden();
+  await expect(page.locator(".guide-notes p")).toBeVisible();
   await page.getByRole("link", { name: /从这里开始/ }).click();
   await expect(page.locator("article h1")).toHaveText("纸上有鱼");
   await page.reload();
@@ -22,21 +22,34 @@ test("新读者按推荐顺序连读，刷新后保留，直接进入仍按原�
   await page.goto("/#read/7");
   await expect(page.getByRole("link", { name: /接着读/ })).toBeVisible();
 });
-test("记忆线索和年表可按需展开", async ({ page }) => {
+test("记忆线索、年表和指南直接可读", async ({ page }) => {
   await page.goto("/");
-  const memory = page.locator(".board details");
-  await expect(memory.locator("a").first()).toBeHidden();
-  await memory.locator("summary").click();
-  await expect(memory.locator("a").first()).toBeVisible();
+  const board = page.locator(".board").filter({ hasText: "记忆主线" });
+  await expect(board.locator("a")).toHaveCount(3);
+  for (const link of await board.locator("a").all())
+    await expect(link).toBeVisible();
   await page.goto("/#world");
-  const last = page.locator(".event").last();
-  await expect(last.locator("p")).toBeHidden();
-  await last.locator("summary").click();
-  await expect(last.locator('a[href="#read/8"]')).toBeVisible();
-  await last.locator("summary").click();
-  await expect(last.locator("p")).toBeHidden();
+  const events = page.locator(".event p");
+  await expect(events).toHaveCount(6);
+  for (const item of await events.all()) await expect(item).toBeVisible();
+  await expect(page.locator('.event a[href="#read/8"]')).toBeVisible();
+  await page.goto("/#guide");
+  await expect(page.locator('.guide-notes a[href="#read/1/44"]')).toBeVisible();
+  await expect(page.locator("details")).toHaveCount(0);
 });
-
+test("同路换稿后继续指南，普通阅读不受影响", async ({ page }) => {
+  await page.goto("/#guide");
+  await page.locator('.guide-list a[href="#read/3"]').click();
+  await page.locator('.articleNav a[href="#read/5"]').click();
+  await expect(
+    page.getByRole("link", { name: /下一篇 · 瓶中山/ }),
+  ).toHaveAttribute("href", "#read/4");
+  await page.reload();
+  await page.locator('.articleNav a[href="#read/3"]').click();
+  await expect(
+    page.getByRole("link", { name: /下一篇 · 瓶中山/ }),
+  ).toBeVisible();
+});
 test("多章故事跳章保留推荐路径，短篇不显示空目录", async ({ page }) => {
   await page.goto("/#guide");
   await page.locator('.guide-list a[href="#read/8"]').click();
