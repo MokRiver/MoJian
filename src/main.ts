@@ -26,11 +26,12 @@ import {
 } from "./routes.ts";
 import { docs, loadDoc, nameOf } from "./catalog.ts";
 import { view, btn, $, bottom } from "./ui.ts";
+import { glossary, wireTerms } from "./glossary.ts";
 import { wireMap } from "./map.ts";
 const pages: Record<string, (id: string) => string> = {
   home,
   updates,
-
+  glossary,
   read: (id) => reader(Number(id)),
   toc: (id) => toc(Number(id)),
   world: timeline,
@@ -126,6 +127,7 @@ async function draw(restore: boolean) {
   if (key !== "home") window.inkObserver?.disconnect();
   if (key !== "read") view.insertAdjacentHTML("beforeend", bottom());
   if (key === "home") wireMap();
+  if (key === "read") wireTerms();
   if (key === "search") {
     results();
     if (!restore) $("#searchInput")!.focus({ preventScroll: true });
@@ -199,7 +201,13 @@ document.addEventListener("click", (e) => {
   else if (el.dataset.size) size(Number(el.dataset.size));
 });
 addEventListener("keydown", (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    document.querySelector("dialog[open]")
+  )
+    return;
   if (e.key === "/" && !(e.target instanceof HTMLInputElement)) {
     e.preventDefault();
     go("search");
