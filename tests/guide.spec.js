@@ -1,0 +1,37 @@
+import { test, expect } from "@playwright/test";
+
+test("新读者按推荐顺序连读，刷新后保留，直接进入仍按原顺序", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "新读者指南" }).click();
+  await expect(page.locator(".guide-list li")).toHaveCount(5);
+  await expect(page.locator("details p")).toBeHidden();
+  await page.getByRole("link", { name: /从这里开始/ }).click();
+  await expect(page.locator("article h1")).toHaveText("纸上有鱼");
+  await page.reload();
+  const next = page.getByRole("link", { name: /下一篇 · 同路/ });
+  await expect(next).toHaveAttribute("href", "#read/3");
+  await next.click();
+  await expect(page.locator("article h1")).toHaveText("同路");
+  await expect(
+    page.getByRole("link", { name: /下一篇 · 瓶中山/ }),
+  ).toBeVisible();
+  await page.goto("/#stories");
+  await page.goto("/#read/7");
+  await expect(page.getByRole("link", { name: /接着读/ })).toBeVisible();
+});
+test("记忆线索和年表可按需展开", async ({ page }) => {
+  await page.goto("/");
+  const memory = page.locator(".board details");
+  await expect(memory.locator("a").first()).toBeHidden();
+  await memory.locator("summary").click();
+  await expect(memory.locator("a").first()).toBeVisible();
+  await page.goto("/#world");
+  const last = page.locator(".event").last();
+  await expect(last.locator("p")).toBeHidden();
+  await last.locator("summary").click();
+  await expect(last.locator('a[href="#read/8"]')).toBeVisible();
+  await last.locator("summary").click();
+  await expect(last.locator("p")).toBeHidden();
+});

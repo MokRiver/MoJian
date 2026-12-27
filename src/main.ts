@@ -26,12 +26,14 @@ import {
 } from "./routes.ts";
 import { docs, loadDoc, nameOf } from "./catalog.ts";
 import { view, btn, $, bottom } from "./ui.ts";
+import { guide } from "./guide.ts";
 import { glossary, wireTerms } from "./glossary.ts";
 import { wireMap } from "./map.ts";
 const pages: Record<string, (id: string) => string> = {
   home,
   updates,
   glossary,
+  guide,
   read: (id) => reader(Number(id)),
   toc: (id) => toc(Number(id)),
   world: timeline,
@@ -164,7 +166,7 @@ function change(restore = false) {
   view.classList.add("leave");
   pending = setTimeout(() => draw(restore), 195);
 }
-function go(to: string) {
+function go(to: string, guided = false) {
   if (view.classList.contains("leave")) return;
   if (to === navigation.active) {
     const part = to.split("/")[2];
@@ -176,7 +178,11 @@ function go(to: string) {
     return;
   }
   stack.push(navigation.active);
-  history.pushState({}, "", "#" + to);
+  history.pushState(
+    guided ? { guided: Number(to.split("/")[1]) } : {},
+    "",
+    "#" + to,
+  );
   change();
 }
 function back() {
@@ -194,7 +200,7 @@ document.addEventListener("click", (e) => {
   if (!el || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   if (el instanceof HTMLAnchorElement) {
     e.preventDefault();
-    go(valid(el.hash.slice(1)));
+    go(valid(el.hash.slice(1)), el.hasAttribute("data-guided"));
   } else if (el.id === "back") back();
   else if (el.dataset.mode) theme(el.dataset.mode);
   else if (el.dataset.delta) size(fs + Number(el.dataset.delta));

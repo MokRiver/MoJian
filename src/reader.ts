@@ -1,3 +1,4 @@
+import { onward } from "./guide.ts";
 import { annotate, meaningDialog } from "./glossary.ts";
 import { profilePath } from "./model.ts";
 import { heading, btn, row, safe, chapterName, tri, topicIndex } from "./ui.ts";
@@ -75,7 +76,7 @@ function reader(id: number) {
    .join("")}
  </article>
  ${meaningDialog}
- <div class="actions">${btn("read/" + next, "接着读 / " + titles[next], "primary")}${btn("files", "全部档案")}</div>
+ <div class="actions">${onward(id) || btn("read/" + next, "接着读 / " + titles[next], "primary")}${btn("files", "全部档案")}</div>
  </div>`;
 }
 

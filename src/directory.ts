@@ -41,7 +41,7 @@ function stories() {
 
 function filesPage() {
   return (
-    heading("Library", "分类目录") +
+    heading("Library", "分类目录", btn("guide", "新读者指南 ↗")) +
     categories() +
     notice() +
     sections
