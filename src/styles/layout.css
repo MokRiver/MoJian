@@ -692,3 +692,137 @@ body:has(.place-card[open]) {
     padding: 16px 20px calc(14px + env(safe-area-inset-bottom));
   }
 }
+
+/* The same map surface moves into the top layer during exploration. */
+.atlas #mapMode {
+  display: flex;
+  margin: 10px auto 0;
+  min-height: 44px;
+  background: var(--y);
+  color: var(--black);
+}
+.atlas .dial:not(.exploring) {
+  cursor: zoom-in;
+}
+html:has(#mapExplorer[open]) {
+  overflow: hidden;
+}
+#mapExplorer {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  overflow: hidden;
+}
+#mapExplorer::backdrop {
+  background: transparent;
+}
+#mapExplorer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#mapExplorer header,
+#mapExplorer footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px max(16px, env(safe-area-inset-left));
+  background: var(--board);
+  border-bottom: 1px solid var(--line);
+}
+#mapExplorer header {
+  color: var(--ink);
+  position: static;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+#mapExplorer strong {
+  border-left: 6px solid var(--y);
+  padding-left: 12px;
+  font-size: 20px;
+}
+#mapExplorer #mapMode {
+  margin: 0 0 0 auto;
+}
+#mapExplorer footer {
+  justify-content: space-between;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+#mapExplorer .mapbar {
+  margin: 0;
+}
+#mapExplorer .dial {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  clip-path: none;
+  background-image: radial-gradient(var(--line) 0.9px, transparent 1px);
+  background-size: 18px 18px;
+}
+#mapExplorer .bezel {
+  display: none;
+}
+#mapExplorer .viewport {
+  clip-path: none;
+}
+#mapExplorer .dial:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+}
+@media (max-width: 560px) {
+  #mapExplorer header .en,
+  #mapExplorer footer small {
+    display: none;
+  }
+  #mapExplorer footer {
+    justify-content: center;
+  }
+}
+@media (max-height: 520px) {
+  #mapExplorer header,
+  #mapExplorer footer {
+    padding-block: 3px;
+  }
+  #mapExplorer .dial .pan .point,
+  #mapExplorer .dial .pan .route {
+    font-size: 12px;
+    padding: 4px 8px;
+    min-height: 34px;
+  }
+  #mapExplorer .route .en {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mapExplorer[open] .viewport::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      135deg,
+      var(--ink) 0 1px,
+      transparent 1px 5px
+    );
+    animation: mapSweep 0.46s ease-out both;
+  }
+  @keyframes mapSweep {
+    from {
+      opacity: 0.26;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+    to {
+      opacity: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    }
+  }
+}

@@ -30,7 +30,8 @@ export function courtyard() {
     places.map(marker).join("") +
     "</div></div></div>" +
     places.map(card).join("") +
-    '<div class="mapbar"><button class="btn" data-zoom="-" aria-label="缩小">−</button><output id="zoomVal">100%</output><button class="btn" data-zoom="+" aria-label="放大">＋</button><button class="btn" data-zoom="0">复位</button></div><small class="mouse-help">滚轮缩放，拖动探索周边</small>' +
-    '<div class="touch-tools"><button type="button" class="btn" id="mapMode" aria-controls="courtyard">拖动地图</button><small id="mapHint">上下滑动浏览首页</small></div></div>'
+    '<div class="mapbar"><button class="btn" data-zoom="-" aria-label="缩小">−</button><output id="zoomVal">100%</output><button class="btn" data-zoom="+" aria-label="放大">＋</button><button class="btn" data-zoom="0">复位</button></div>' +
+    '<button type="button" class="btn" id="mapMode" aria-haspopup="dialog" aria-controls="mapExplorer">展开地图 ⤢</button>' +
+    '<dialog id="mapExplorer" aria-label="全屏地图"><header><strong>庭院地图</strong><span class="en">COURTYARD</span></header><footer><small>拖动探索 · 选择地点阅读</small></footer></dialog></div>'
   );
 }

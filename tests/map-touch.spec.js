@@ -6,7 +6,7 @@ test.use({
   viewport: { width: 390, height: 844 },
 });
 
-test("地图默认让页面滚动，完成和复位都能退出操作", async ({ page }) => {
+test("地图默认让页面滚动，收起恢复滚动，复位保留探索模式", async ({ page }) => {
   await page.goto("/");
   const dial = page.locator(".dial");
   const toggle = page.locator("#mapMode");
@@ -20,8 +20,10 @@ test("地图默认让页面滚动，完成和复位都能退出操作", async ({
   await expect(page.locator("#zoomVal")).toHaveText("125%");
   await toggle.tap();
   await page.locator('[data-zoom="0"]').tap();
-  await expect(dial).toHaveCSS("touch-action", "auto");
+  await expect(dial).toHaveCSS("touch-action", "none");
   await expect(page.locator("#zoomVal")).toHaveText("100%");
+  await toggle.tap();
+  await expect(dial).toHaveCSS("touch-action", "auto");
   await page.locator(".dial .route").tap();
   await expect(page.locator("#place-courtyard")).toBeVisible();
   await page.locator('#place-courtyard a[href="#read/2/7"]').tap();
@@ -38,7 +40,14 @@ test("在地图上滑动时只有当前操作对象移动", async ({ page, brows
   for (const explore of [false, true]) {
     await page.goto("/");
     await page.locator(".pan svg.terrain").waitFor();
-    if (explore) await page.locator("#mapMode").tap();
+    if (explore) {
+      await page.locator("#mapMode").tap();
+      await page
+        .locator("#mapExplorer")
+        .evaluate((el) =>
+          Promise.all(el.getAnimations().map((a) => a.finished)),
+        );
+    }
     const dial = page.locator(".dial");
     await dial.evaluate((el) =>
       el.scrollIntoView({ block: "center", behavior: "instant" }),
