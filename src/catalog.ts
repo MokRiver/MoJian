@@ -4,6 +4,8 @@ export const catalog = __CATALOG__;
 export const characters = catalog.filter((c) => c.category === "people");
 export const world = catalog.find((c) => c.category === "world")!;
 export const isStory = (id: number) => catalog[id].category === "stories";
+export const hasIndex = (id: number) =>
+  !isStory(id) || catalog[id].chapters >= 2;
 export const titles = catalog.map((c) => c.title);
 export const keys = catalog.map(
   (c) =>
@@ -25,7 +27,9 @@ export const count = (id: number) =>
 export const readingIds = (n: number) => catalog[n].order;
 export const firstBody = (id: number) => catalog[id].parts[isStory(id) ? 1 : 0];
 export const chapters = (n: number) =>
-  readingIds(n).filter((i) => paragraphs(n)[i].startsWith("#"));
+  readingIds(n).filter(
+    (i) => (!isStory(n) || i !== 0) && paragraphs(n)[i].startsWith("#"),
+  );
 export const version = (id: number) => catalog[id].version;
 export const allStories = catalog.filter((c) => isStory(c.id)).map((c) => c.id);
 export const primaryStories = allStories

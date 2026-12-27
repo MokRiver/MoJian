@@ -1,4 +1,4 @@
-import { chapters, paragraphs, isStory } from "./catalog.ts";
+import { chapters, paragraphs, hasIndex } from "./catalog.ts";
 const $ = (s: string) => document.querySelector<HTMLElement>(s),
   view = $("#view")!;
 const tri = '<div class="tri"><i></i><i></i><i></i></div>';
@@ -23,7 +23,7 @@ const row = (path: string, i: number, txt: string, meta = "") =>
   meta +
   "</small><b>↗</b></a>";
 function topicIndex(n: number) {
-  if (isStory(n)) return "";
+  if (!hasIndex(n)) return "";
   return (
     '<details class="topicIndex"><summary>章节索引 · ' +
     chapters(n).length +

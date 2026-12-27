@@ -1,4 +1,4 @@
-import { catalog, characters, isStory } from "./catalog.ts";
+import { catalog, characters, isStory, hasIndex } from "./catalog.ts";
 import { profilePath } from "./model.ts";
 export const navigation = { active: "", previous: "" };
 export const characterAt = (path: string) =>
@@ -31,7 +31,7 @@ export function valid(path: string) {
   const entry = catalog[Number(id)];
   if (!entry) return "home";
   if (screen === "toc")
-    return part === undefined && !isStory(entry.id) ? path : "home";
+    return part === undefined && hasIndex(entry.id) ? path : "home";
   if (part === "0" && isStory(entry.id)) return "read/" + id;
   return part === undefined || entry.parts.includes(Number(part))
     ? path

@@ -36,3 +36,23 @@ test("记忆线索和年表可按需展开", async ({ page }) => {
   await last.locator("summary").click();
   await expect(last.locator("p")).toBeHidden();
 });
+
+test("多章故事跳章保留推荐路径，短篇不显示空目录", async ({ page }) => {
+  await page.goto("/#guide");
+  await page.locator('.guide-list a[href="#read/8"]').click();
+  await expect(page.locator("article h1")).toHaveText("找到了");
+  await page.locator(".topicIndex summary").click();
+  await expect(page.locator(".topicIndex a")).toHaveCount(8);
+  await page.locator(".topicIndex a").filter({ hasText: "轮到你找我" }).click();
+  await expect(page.locator("#part373")).toBeInViewport();
+  await page.locator('.readbar a[href="#toc/8"]').click();
+  await expect(page.locator(".row")).toHaveCount(8);
+  await page.locator(".row").filter({ hasText: "两把椅子" }).click();
+  await expect(page.locator("#part523")).toBeInViewport();
+  await expect(page.getByRole("link", { name: /读完了/ })).toBeVisible();
+  await page.goto("/#read/7");
+  await expect(page.locator("article h1")).toHaveText("纸上有鱼");
+  await expect(
+    page.locator('.topicIndex,.readbar a[href="#toc/7"]'),
+  ).toHaveCount(0);
+});

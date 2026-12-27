@@ -116,7 +116,8 @@ while (todo.length) {
           : "reader fiction",
       ) ||
       html.includes('class="topicIndex"') !==
-        (catalog[n].category !== "stories")
+        (catalog[n].category !== "stories" ||
+          docs[n].slice(1).filter((x) => x.startsWith("#")).length >= 2)
     )
       throw Error("reader mode " + t);
     const ids = Array.from(html.matchAll(/id="part([0-9]+)"/g), (m) =>

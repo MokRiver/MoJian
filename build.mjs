@@ -79,10 +79,14 @@ const summaries = catalog.map((entry, i) => {
       .slice(story ? 1 : 0)
       .join("")
       .replace(/[\s*#]/g, "").length,
-    chapters: lines.filter((x) => x.startsWith("#")).length,
+    chapters: lines.slice(story ? 1 : 0).filter((x) => x.startsWith("#"))
+      .length,
     excerpt:
       lines
-        .filter((_, idx) => idx > 0 && parts[idx] !== entry.caption)
+        .filter(
+          (line, idx) =>
+            idx > 0 && parts[idx] !== entry.caption && !line.startsWith("#"),
+        )
         .find((x) => x.trim())
         ?.slice(0, 110) || "",
   };
