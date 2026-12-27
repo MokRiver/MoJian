@@ -1,5 +1,6 @@
 import {
   primaryStories,
+  hasIndex,
   count,
   catalog,
   titles,
@@ -28,6 +29,9 @@ function stories() {
           safe(catalog[n].excerpt) +
           '</p><div class="actions">' +
           btn("read/" + n, "阅读" + version(n) + "　↗", "primary") +
+          (hasIndex(n)
+            ? btn("toc/" + n, "目录 · " + catalog[n].chapters + " 章")
+            : "") +
           editions(n)
             .map((c) => c.id)
             .map((i) => btn("read/" + i, "阅读" + version(i)))

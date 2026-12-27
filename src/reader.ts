@@ -8,6 +8,7 @@ import {
   chapters,
   paragraphs,
   isStory,
+  hasIndex,
   editions,
   catalog,
   nextDoc,
@@ -62,7 +63,7 @@ function reader(id: number) {
  <div class="readbar">
  <button class="btn" id="back" data-to="${back}">← 返回</button>
  <button id="save" class="btn" aria-pressed="false">书签</button>
- ${!isStory(id) ? btn("toc/" + id, "目录") : ""}
+ ${hasIndex(id) ? btn("toc/" + id, "目录") : ""}
  <output aria-label="阅读进度"></output>
  <button class="btn" aria-label="减小字号" data-delta="-1">A−</button>
  <button class="btn" aria-label="增大字号" data-delta="1">A＋</button>

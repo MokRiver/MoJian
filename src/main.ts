@@ -178,8 +178,12 @@ function go(to: string, guided = false) {
     return;
   }
   stack.push(navigation.active);
+  // Preserve the guide only within the same story, including its chapter list.
+  const { key, id } = resolveRoute(to);
+  const keepGuide =
+    (key === "read" || key === "toc") && history.state?.guided === Number(id);
   history.pushState(
-    guided ? { guided: Number(to.split("/")[1]) } : {},
+    guided || keepGuide ? { guided: Number(id) } : {},
     "",
     "#" + to,
   );
