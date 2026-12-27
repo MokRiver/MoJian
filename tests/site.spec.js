@@ -94,3 +94,26 @@ test("人物短链接、方向键切换和旧书签兼容", async ({ page }) => 
   await page.locator("#marked a").click();
   await expect(page.locator("#part34")).toBeInViewport();
 });
+
+test("搜索按需取一次索引，翻页返回与新词重置", async ({ page }) => {
+  const requests = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith(".json")) requests.push(r.url());
+  });
+  await page.goto("/#search");
+  const input = page.locator("#searchInput");
+  await input.fill("墨鱼");
+  await expect(page.locator("#hits a")).toHaveCount(20);
+  await page.locator('[data-page="1"]').click();
+  await expect(page.locator('[data-page="-1"]')).toBeEnabled();
+  expect(requests.filter((x) => x.includes("/articles/"))).toHaveLength(0);
+  expect(requests.filter((x) => x.includes("/assets/"))).toHaveLength(1);
+  const link = page.locator("#hits a").first(),
+    href = await link.getAttribute("href");
+  await link.click();
+  await expect(page.locator("article")).toBeVisible();
+  await page.goBack();
+  await expect(link).toHaveAttribute("href", href);
+  await input.fill("墨何");
+  await expect(page.locator('[data-page="-1"]')).toBeDisabled();
+});
