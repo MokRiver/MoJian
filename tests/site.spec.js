@@ -135,3 +135,28 @@ test("地点卡片支持键盘打开和退出，地形加载失败仍能阅读",
   await expect(card).not.toBeVisible();
   await expect(marker).toBeFocused();
 });
+
+test("圆盘展开后可分层返回并保留视角", async ({ page }) => {
+  await page.goto("/");
+  const dial = page.locator(".dial"),
+    map = page.locator("#mapExplorer");
+  await page.locator(".pan svg.terrain").waitFor();
+  const box = await dial.boundingBox();
+  await dial.click({ position: { x: box.width * 0.45, y: box.height * 0.32 } });
+  await expect(map).toBeVisible();
+  await map.locator('[data-zoom="+"]').click();
+  await map.locator(".route").click();
+  await expect(page.locator("#place-courtyard")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#place-courtyard")).toBeHidden();
+  await expect(map).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(map).toBeHidden();
+  await expect(page.locator("#zoomVal")).toHaveText("125%");
+  await expect(page.locator("#mapMode")).toBeFocused();
+  await page.locator("#mapMode").click();
+  await map.locator(".route").click();
+  await page.locator('#place-courtyard a[href="#read/2/7"]').click();
+  await expect(page.locator("#part7")).toBeInViewport();
+  await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+});

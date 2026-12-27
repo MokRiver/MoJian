@@ -6,22 +6,39 @@ test.use({
   viewport: { width: 390, height: 844 },
 });
 
-test("地图默认让页面滚动，完成和复位都能退出操作", async ({ page }) => {
+async function openMap(page) {
+  await page.locator("#mapMode").tap();
+  const map = page.locator("#mapExplorer");
+  await expect(map).toBeVisible();
+  await map.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+  });
+  const dial = await map.locator(".dial").boundingBox();
+  const header = await map.locator("header").boundingBox();
+  const footer = await map.locator("footer").boundingBox();
+  expect(dial.y).toBeCloseTo(header.y + header.height, 0);
+  expect(dial.y + dial.height).toBeCloseTo(footer.y, 0);
+  expect(dial.height).toBeGreaterThan(500);
+}
+
+test("地图默认让页面滚动，收起恢复滚动，复位保留探索模式", async ({ page }) => {
   await page.goto("/");
   const dial = page.locator(".dial");
   const toggle = page.locator("#mapMode");
   await expect(toggle).toBeVisible();
   await expect(dial).toHaveCSS("touch-action", "auto");
-  await toggle.tap();
+  await openMap(page);
   await expect(dial).toHaveCSS("touch-action", "none");
   await page.locator('[data-zoom="+"]').tap();
   await toggle.tap();
   await expect(dial).toHaveCSS("touch-action", "auto");
   await expect(page.locator("#zoomVal")).toHaveText("125%");
-  await toggle.tap();
+  await openMap(page);
   await page.locator('[data-zoom="0"]').tap();
-  await expect(dial).toHaveCSS("touch-action", "auto");
+  await expect(dial).toHaveCSS("touch-action", "none");
   await expect(page.locator("#zoomVal")).toHaveText("100%");
+  await toggle.tap();
+  await expect(dial).toHaveCSS("touch-action", "auto");
   await page.locator(".dial .route").tap();
   await expect(page.locator("#place-courtyard")).toBeVisible();
   await page.locator('#place-courtyard a[href="#read/2/7"]').tap();
@@ -38,7 +55,7 @@ test("在地图上滑动时只有当前操作对象移动", async ({ page, brows
   for (const explore of [false, true]) {
     await page.goto("/");
     await page.locator(".pan svg.terrain").waitFor();
-    if (explore) await page.locator("#mapMode").tap();
+    if (explore) await openMap(page);
     const dial = page.locator(".dial");
     await dial.evaluate((el) =>
       el.scrollIntoView({ block: "center", behavior: "instant" }),

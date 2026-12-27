@@ -56,33 +56,121 @@ function wireMap() {
     moved = false,
     start: [number, number];
   const toggle = $("#mapMode")!;
-  function setExploring(enabled: boolean) {
-    d.classList.toggle("exploring", enabled);
-    toggle.textContent = enabled ? "完成" : "拖动地图";
-    $("#mapHint")!.textContent = enabled
-      ? "单指拖动，双指缩放"
-      : "上下滑动浏览首页";
+  const explorer = document.querySelector<HTMLDialogElement>("#mapExplorer")!;
+  const atlas = $(".atlas")!,
+    bar = $(".mapbar")!;
+  const header = explorer.querySelector("header")!;
+  const footer = explorer.querySelector("footer")!;
+  let closing = false;
+  let origin: DOMRect;
+  function reveal(reverse: boolean) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const center =
+      origin.left +
+      origin.width / 2 +
+      "px " +
+      (origin.top + origin.height / 2) +
+      "px";
+    return explorer.animate(
+      [
+        {
+          clipPath: "circle(" + origin.width / 2 + "px at " + center + ")",
+          opacity: 0.4,
+        },
+        { clipPath: "circle(150vmax at " + center + ")", opacity: 1 },
+      ],
+      {
+        duration: reverse ? 260 : 410,
+        direction: reverse ? "reverse" : "normal",
+        easing: "cubic-bezier(.4,0,.2,1)",
+      },
+    );
+  }
+  function resetPointers() {
     points.clear();
     moved = false;
     d.classList.remove("drag");
   }
-  toggle.onclick = () => setExploring(!d.classList.contains("exploring"));
+  function expand() {
+    if (explorer.open) return;
+    origin = d.getBoundingClientRect();
+    atlas.style.minHeight = atlas.offsetHeight + "px";
+    resetPointers();
+    d.classList.add("exploring");
+    header.append(toggle);
+    header.after(d);
+    footer.append(bar);
+    toggle.textContent = "收起地图 ×";
+    toggle.removeAttribute("aria-haspopup");
+    explorer.showModal();
+    render();
+    d.focus({ preventScroll: true });
+    reveal(false);
+  }
+  async function collapse() {
+    if (closing || !explorer.open) return;
+    closing = true;
+    explorer.getAnimations().forEach((a) => a.cancel());
+    const animation = reveal(true);
+    if (animation) await animation.finished.catch(() => {});
+    explorer.close();
+    resetPointers();
+    d.classList.remove("exploring");
+    atlas.prepend(d, bar, toggle);
+    atlas.style.minHeight = "";
+    toggle.textContent = "展开地图 ⤢";
+    toggle.setAttribute("aria-haspopup", "dialog");
+    closing = false;
+    if (atlas.isConnected) {
+      render();
+      toggle.focus({ preventScroll: true });
+    }
+  }
+  toggle.onclick = () => (explorer.open ? collapse() : expand());
+  explorer.oncancel = (e) => {
+    e.preventDefault();
+    collapse();
+  };
+  d.onclick = (e) => {
+    if (e.target instanceof Element && !e.target.closest("button,a")) expand();
+  };
   const pos = (e: MouseEvent): [number, number] => {
     let r = d.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
+  // Keep the same geographic center when switching between circle and widescreen.
+  let size = 0;
   function render() {
-    let w = d.clientWidth,
-      low = w * (0.96 - 1.5 * z),
-      high = w * (0.5 * z + 0.04);
-    x = Math.min(high, Math.max(low, x));
-    y = Math.min(high, Math.max(low, y));
+    const width = d.clientWidth,
+      height = d.clientHeight;
+    const side = Math.min(width, height);
+    if (!side) return;
+    if (size && size !== side) {
+      x = width / 2 + ((x - lastWidth / 2) * side) / size;
+      y = height / 2 + ((y - lastHeight / 2) * side) / size;
+    } else {
+      x += (width - lastWidth) / 2;
+      y += (height - lastHeight) / 2;
+    }
+    size = side;
+    lastWidth = width;
+    lastHeight = height;
+    layer.style.width = layer.style.height = side + "px";
+    const clamp = (v: number, span: number) => {
+      const margin = Math.max(side * 0.28, side * z - span / 2);
+      const center = (span - side * z) / 2;
+      return center + Math.max(-margin, Math.min(margin, v - center));
+    };
+    x = clamp(x, width);
+    y = clamp(y, height);
     layer.style.transform =
       "translate(" + x + "px," + y + "px) scale(" + z + ")";
     layer.style.setProperty("--inv", String(1 / z));
     $("#zoomVal")!.textContent = Math.round(z * 100) + "%";
   }
-  function zoom(f: number, a = d.clientWidth / 2, b = a) {
+  let lastWidth = d.clientWidth,
+    lastHeight = d.clientHeight;
+  function zoom(f: number, a = d.clientWidth / 2, b = d.clientHeight / 2) {
     let next = Math.min(5, Math.max(1, z * f));
     x = a - ((a - x) * next) / z;
     y = b - ((b - y) * next) / z;
@@ -90,7 +178,12 @@ function wireMap() {
     render();
   }
   d.onwheel = (e) => {
-    if ((z === 1 && e.deltaY > 0) || (z === 5 && e.deltaY < 0)) return;
+    if (
+      !explorer.open ||
+      (z === 1 && e.deltaY > 0) ||
+      (z === 5 && e.deltaY < 0)
+    )
+      return;
     e.preventDefault();
     zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.04 : 0.0016)), ...pos(e));
   };
@@ -105,11 +198,7 @@ function wireMap() {
   d.ondragstart = (e) => e.preventDefault();
   d.onpointerdown = (e) => {
     if (e.button !== 0) return;
-    // Let the browser scroll before a finger moves, including on map links.
-    if (e.pointerType === "touch" && !d.classList.contains("exploring")) {
-      moved = false;
-      return;
-    }
+    if (!explorer.open) return;
     if (!points.size) {
       moved = false;
       start = pos(e);
@@ -149,7 +238,11 @@ function wireMap() {
     true,
   );
   d.ondblclick = (e) => {
-    if (e.target instanceof Element && !e.target.closest("a,button"))
+    if (
+      explorer.open &&
+      e.target instanceof Element &&
+      !e.target.closest("a,button")
+    )
       zoom(z >= 5 ? 0.2 : 1.5, ...pos(e));
   };
   if (typeof ResizeObserver !== "undefined") {
@@ -159,8 +252,9 @@ function wireMap() {
   }
   const act = (v: string) => {
     if (v === "0") {
-      setExploring(false);
-      x = y = 0;
+      resetPointers();
+      x = (d.clientWidth - size) / 2;
+      y = (d.clientHeight - size) / 2;
       z = 1;
       render();
     } else zoom(v === "+" ? 1.25 : 0.8);

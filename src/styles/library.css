@@ -491,30 +491,6 @@ article [id].found {
   user-select: none;
   -webkit-user-select: none;
 }
-.touch-tools {
-  display: none;
-}
-@media (any-pointer: coarse), (hover: none) {
-  .atlas .mouse-help {
-    display: none;
-  }
-  .touch-tools {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  #mapMode {
-    min-height: 44px;
-    min-width: 96px;
-    font-size: 14px;
-  }
-  .dial.exploring ~ .touch-tools #mapMode {
-    background: var(--y);
-    color: var(--black);
-  }
-}
 .dial.drag {
   cursor: grabbing;
 }
