@@ -163,7 +163,7 @@ article button.term:focus-visible {
 }
 .guide-intro,
 .guide-list p,
-.reveal p {
+.guide-notes p {
   max-width: 42em;
   line-height: 1.85;
 }
@@ -184,21 +184,9 @@ article button.term:focus-visible {
 .guide-list p {
   margin: 0 0 14px;
 }
-.reveal {
-  margin: 12px 0;
-}
-.reveal summary {
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.6;
-  padding: 12px 0;
-}
-.reveal summary:focus-visible {
-  outline: 2px solid var(--ink);
-}
-.reveal[open] summary {
-  border-bottom: 1px solid var(--line);
+.guide-notes {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
 }
 @media (max-width: 650px) {
   .command {

@@ -1,4 +1,4 @@
-import { catalog, count } from "./catalog.ts";
+import { catalog, count, storyRoot } from "./catalog.ts";
 import { heading, btn, safe, section } from "./ui.ts";
 import entries from "../content/guide.json";
 
@@ -14,7 +14,9 @@ function guidedLink(id: number, label: string) {
 }
 export function onward(id: number) {
   if (history.state?.guided !== id) return "";
-  const index = stories.findIndex((story) => story.id === id);
+  const index = stories.findIndex(
+    (story) => storyRoot(story.id) === storyRoot(id),
+  );
   if (index < 0) return "";
   const next = stories[index + 1];
   return next
@@ -35,10 +37,10 @@ export function guide() {
       )
       .join("") +
     "</ol>" +
-    '<details class="reveal"><summary>读完《找到了》再看 · 含剧情提示</summary><p>墨何忘了那一天，墨鱼却记得。想知道他为什么没有告诉老墨，可以先读墨鱼的档案，再回年表看这段经历发生在什么时候。</p>' +
+    '<section class="guide-notes"><h2>《找到了》延伸阅读</h2><p>墨何忘了那一天，墨鱼却记得。想知道他为什么没有告诉老墨，可以先读墨鱼的档案，再回年表看这段经历发生在什么时候。</p>' +
     btn("read/1/44", "墨鱼的记录 ↗") +
     btn("world", "共同年表 ↗") +
-    "</details>" +
+    "</section>" +
     '<div class="actions">' +
     btn("glossary", "世界观词典") +
     btn("stories", "全部故事") +
