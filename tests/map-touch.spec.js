@@ -7,7 +7,7 @@ test.use({
 });
 
 async function openMap(page) {
-  await page.locator("#mapMode").tap();
+  await page.locator(".dial").tap();
   const map = page.locator("#mapExplorer");
   await expect(map).toBeVisible();
   await map.evaluate(async (el) => {
@@ -25,7 +25,7 @@ test("地图默认让页面滚动，收起恢复滚动，复位保留探索模�
   await page.goto("/");
   const dial = page.locator(".dial");
   const toggle = page.locator("#mapMode");
-  await expect(toggle).toBeVisible();
+  await expect(toggle).toBeHidden();
   await expect(dial).toHaveCSS("touch-action", "auto");
   await openMap(page);
   await expect(dial).toHaveCSS("touch-action", "none");
@@ -39,6 +39,7 @@ test("地图默认让页面滚动，收起恢复滚动，复位保留探索模�
   await expect(page.locator("#zoomVal")).toHaveText("100%");
   await toggle.tap();
   await expect(dial).toHaveCSS("touch-action", "auto");
+  await openMap(page);
   await page.locator(".dial .route").tap();
   await expect(page.locator("#place-courtyard")).toBeVisible();
   await page.locator('#place-courtyard a[href="#read/2/7"]').tap();
@@ -87,11 +88,12 @@ test("在地图上滑动时只有当前操作对象移动", async ({ page, brows
 
 test("六个地点可触达，关闭卡片保留缩放，鱼池直达原段落", async ({ page }) => {
   await page.goto("/");
+  await openMap(page);
   const buttons = page.locator(".pan button");
   await expect(buttons).toHaveCount(6);
   for (const button of await buttons.all()) {
     await button.tap();
-    const dialog = page.locator("dialog[open]");
+    const dialog = page.locator(".place-card[open]");
     await expect(dialog).toHaveCount(1);
     await expect(dialog.locator("a").first()).toBeVisible();
     await dialog.locator("button").tap();
@@ -99,7 +101,7 @@ test("六个地点可触达，关闭卡片保留缩放，鱼池直达原段落",
   }
   await page.locator('[data-zoom="+"]').tap();
   await page.locator(".dial .route").tap();
-  await page.locator("dialog[open] button").tap();
+  await page.locator(".place-card[open] button").tap();
   await expect(page.locator("#zoomVal")).toHaveText("125%");
   await page.locator('[data-zoom="0"]').tap();
   await page.locator(".pan .pond").tap();
