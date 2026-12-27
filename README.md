@@ -73,3 +73,9 @@ git status --short
 - 仅在当前 PR 头提交检查通过、满足审批要求后合并。仓库使用 SHA-256，检出时须使用兼容客户端。
 - GitHub Pages 使用 Verify 的 deploy 作业，在 main 检查通过后发布同一份构建产物。PR 不授予部署权限。Confirm Pages release 在 main 的 Verify 成功后比对线上入口、目录和当前资源。只有线上一致且 main 未变化才创建缺失的版本标签，永不移动已有标签。失败时检查 Actions 记录，修复后重新运行。
 - 回滚通过新分支撤销问题提交并发起 PR，保留公告历史和版本标签。保持 Pages 发布源为 GitHub Actions。
+
+### 词典与新读者指南
+
+- 在 `content/glossary.json` 维护词语、简释与原文固定段落。正文只在首次出现时标注。用简释提供必要背景，情节细节留给原文。
+- 在 `content/guide.json` 用已发布故事的 slug 排列推荐顺序，为每篇写一段不揭示结局的导语。同一故事只列一个版本。新稿不会自动插入推荐顺序。
+- 共同年表在 `content/chronology.json` 用 `spoiler: true` 标记默认折叠的经历。折叠仅用于阅读提示，所有内容依然公开。

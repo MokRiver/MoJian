@@ -156,3 +156,64 @@ article button.term:focus-visible {
   padding: 0;
   font-size: 0.95rem;
 }
+
+.command .guide-entry {
+  background: var(--y);
+  color: var(--black);
+}
+.guide-intro,
+.guide-list p,
+.reveal p {
+  max-width: 42em;
+  line-height: 1.85;
+}
+.guide-list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.guide-list li {
+  position: relative;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.guide-list h2 {
+  margin: 10px 0;
+  font-size: 1.5rem;
+}
+.guide-list p {
+  margin: 0 0 14px;
+}
+.reveal {
+  margin: 12px 0;
+}
+.reveal summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  padding: 12px 0;
+}
+.reveal summary:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.reveal[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 650px) {
+  .command {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .command h1 {
+    flex-basis: 100%;
+  }
+  .command .hatch,
+  .command .en {
+    display: none;
+  }
+  .command a {
+    flex: 1;
+    padding: 0 6px;
+  }
+}

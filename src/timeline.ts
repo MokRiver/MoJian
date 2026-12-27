@@ -11,15 +11,20 @@ function timeline() {
     '<p class="sub">收录有明确时间或先后关系的共同经历；世界规则详见完整世界观。</p><div class="rail2">' +
     chronology
       .map(
-        ({ when, event, links = [] }) =>
+        ({ when, event, spoiler, links = [] }) =>
           '<div class="event"><h2>' +
           safe(when) +
-          "</h2><p>" +
+          "</h2>" +
+          (spoiler
+            ? '<details class="reveal"><summary>展开经历 · 含剧透</summary>'
+            : "") +
+          "<p>" +
           safe(event) +
           "</p>" +
           links
             .map(([route, label]) => btn(safe(route), safe(label) + "　↗"))
             .join("") +
+          (spoiler ? "</details>" : "") +
           "</div>",
       )
       .join("") +

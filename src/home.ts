@@ -40,6 +40,7 @@ function updates() {
 function home() {
   return (
     '<div class="command"><span class="en">// COURTYARD</span><h1>墨何与墨鱼</h1><div class="hatch"></div>' +
+    btn("guide", "新读者指南", "guide-entry") +
     btn("files", "分类目录　↗") +
     "</div>" +
     categories() +
@@ -58,7 +59,15 @@ function home() {
     '<div class="side">' +
     nav.boards
       .map(({ label, title, links }) =>
-        board(safe(label), safe(title), linkRows(links)),
+        board(
+          safe(label),
+          safe(title),
+          label === "Memory"
+            ? '<details class="reveal"><summary>展开线索 · 含剧透</summary>' +
+                linkRows(links) +
+                "</details>"
+            : linkRows(links),
+        ),
       )
       .join("") +
     "</div></div>"
