@@ -58,7 +58,7 @@ window.scrollTo = window.scrollBy = () => {};
 window.matchMedia = () => ({ matches: true });
 window.fetch = async (path) => {
   const response = get(path);
-  if (path.endsWith(".svg")) return response;
+  if (path.startsWith("./assets/")) return response;
   const { id, paragraphs } = await response.clone().json();
   docs[id] = paragraphs;
   return response;
@@ -174,7 +174,12 @@ await visit("search");
 $("#searchInput").value = "墨鱼";
 $("#searchInput").dispatchEvent(new window.Event("input", { bubbles: true }));
 await tick();
-assert($('#hits a[href^="#read/5/"]'));
+assert.equal(document.querySelectorAll("#hits a").length, 20);
+while (!$('#hits a[href^="#read/5/"]')) {
+  const next = $('[data-page="1"]');
+  assert(next && !next.disabled);
+  next.click();
+}
 await visit("read/0/34");
 let destination;
 window.scrollTo = (_, y) => {

@@ -15,6 +15,7 @@ const profiles = JSON.parse(read("content/profiles.json"));
 add("catalog.json", JSON.stringify(catalog));
 // Stable paragraph IDs are public. Insert new IDs alongside new lines, never renumber.
 const anchors = JSON.parse(read("content/anchors.json"));
+const searchRows = [];
 const summaries = catalog.map((entry, i) => {
   const { id, title, version, category } = entry;
   const story = category === "stories";
@@ -36,6 +37,12 @@ const summaries = catalog.map((entry, i) => {
   if (entry.caption != null && !parts.includes(entry.caption))
     throw Error("Invalid caption " + id);
   const order = readingOrder(parts, profiles[id]);
+  const paragraph = new Map(parts.map((part, index) => [part, lines[index]]));
+  searchRows.push(
+    order.map((part) =>
+      paragraph.get(part).replace(/^#+ */, "").replaceAll("**", "").trim(),
+    ),
+  );
   const portrait = entry.portrait
     ? asset(
         path.extname(entry.portrait).slice(1),
@@ -80,6 +87,7 @@ const bundle = await build({
   target: "es2020",
   minify: true,
   define: {
+    __SEARCH__: JSON.stringify(asset("json", JSON.stringify(searchRows))),
     __CATALOG__: JSON.stringify(summaries),
     __TERRAIN__: JSON.stringify(asset("svg", read("src/assets/terrain.svg"))),
   },
@@ -145,7 +153,7 @@ for (const dir of ["articles", "assets"]) {
     if (
       !resources.has(key) &&
       !previous.includes(key) &&
-      /^(?:[0-9a-f]{24}\.(?:css|js|jpg|png|webp|svg)|\d+-[0-9a-f]{64}\.json)$/.test(
+      /^(?:[0-9a-f]{24}\.(?:css|js|jpg|png|webp|svg|json)|\d+-[0-9a-f]{64}\.json)$/.test(
         file,
       )
     )
