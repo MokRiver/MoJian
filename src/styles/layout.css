@@ -8,26 +8,10 @@ main {
 .top {
   min-height: 72px;
 }
-.logo:before {
-  content: "";
-  width: 19px;
-  height: 28px;
-  background: var(--y);
-  clip-path: polygon(
-    0 0,
-    36% 0,
-    36% 65%,
-    58% 45%,
-    58% 0,
-    100% 0,
-    100% 100%,
-    65% 100%,
-    65% 65%,
-    36% 90%,
-    36% 100%,
-    0 100%
-  );
-  transform: skew(-12deg);
+.logo svg {
+  width: 76px;
+  display: block;
+  flex: none;
 }
 nav .nav {
   min-width: 78px;
@@ -47,7 +31,7 @@ nav .nav .en {
 }
 .tools .btn.active {
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
 }
 .command {
   display: flex;
@@ -137,7 +121,7 @@ nav .nav .en {
 }
 .poster:hover strong {
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
 }
 .poster .en {
   position: absolute;
@@ -407,9 +391,8 @@ nav .nav .en {
   .top .logo {
     gap: 6px;
   }
-  .logo:before {
-    width: 13px;
-    height: 20px;
+  .logo svg {
+    width: 54px;
   }
   .top .tools .btn {
     min-width: 48px;
@@ -417,7 +400,7 @@ nav .nav .en {
   }
 }
 @media (max-width: 345px) {
-  .logo:before {
+  .logo b {
     display: none;
   }
   .dashboard .side:last-child {
@@ -679,7 +662,7 @@ nav .nav .en {
 .place-card a:hover,
 .place-card a:focus-visible {
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
 }
 body:has(.place-card[open]) {
   overflow: hidden;
@@ -699,7 +682,7 @@ body:has(.place-card[open]) {
   margin: 0 0 0 auto;
   min-height: 44px;
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
 }
 .atlas .dial:not(.exploring) {
   cursor: pointer;

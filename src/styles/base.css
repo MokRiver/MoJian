@@ -8,6 +8,7 @@
   --trace: var(--ink);
   --y: #fffa00;
   --black: #161616;
+  --on-accent: var(--black);
   --cut: 12px;
   --clip: polygon(
     0 0,
@@ -19,6 +20,18 @@
   --snap: cubic-bezier(0.16, 1, 0.3, 1);
   --mech: cubic-bezier(0.7, 0, 0.2, 1);
   color-scheme: light;
+}
+[data-theme="ink"] {
+  --paper: #f1e9de;
+  --board: #fffaf2;
+  --ink: #252322;
+  --black: #252322;
+  --soft: #675c54;
+  --line: #bcad9d;
+  --muted: #e5dacc;
+  --y: #a22e37;
+  --trace: var(--y);
+  --on-accent: #fffaf2;
 }
 [data-theme="dark"] {
   --paper: #191919;
@@ -102,7 +115,7 @@ button:focus-visible {
 :is(.btn, .nav, .choice):is(:hover, :focus-visible, :active),
 [aria-current="page"],
 .choice[aria-pressed="true"] {
-  color: var(--black);
+  color: var(--on-accent);
 }
 :is(.btn, .nav, .choice):active {
   transform: translateY(2px);
@@ -192,7 +205,7 @@ nav {
   padding: 0 16px;
 }
 .tools .btn:is(:hover, :focus-visible, :active) {
-  color: #161616;
+  color: var(--on-accent);
 }
 .tri {
   display: flex;
@@ -342,7 +355,7 @@ h2 {
 .row:hover .no,
 .row:focus-visible .no {
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
 }
 .portrait {
   width: 56px;
@@ -375,7 +388,7 @@ h2 {
   left: 50%;
   transform: translate(-50%, -50%);
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
   text-align: center;
   flex-direction: column;
   font-size: 22px;
@@ -400,7 +413,7 @@ h2 {
 }
 .dial .point:hover,
 .dial .point:focus-visible {
-  color: #161616;
+  color: var(--on-accent);
 }
 .north {
   top: 15%;
@@ -543,5 +556,38 @@ h2 {
   to {
     opacity: 0;
     transform: translateY(-8px);
+  }
+}
+
+[data-theme="ink"] header {
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme="ink"] .tools .btn:not(.active, :hover, :focus-visible, :active) {
+  background: var(--muted);
+  color: var(--ink);
+}
+[data-theme="ink"] .tri i:first-child {
+  background: var(--ink);
+  flex: 1;
+}
+[data-theme="ink"] .tri i:last-child {
+  background: var(--line);
+  flex: 5;
+}
+[data-theme="ink"] :is(.poster, .coverArt) {
+  background: var(--muted);
+}
+.theme-options {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.theme-options .choice {
+  padding-inline: 12px;
+}
+@media (max-width: 390px) {
+  .theme-options .choice {
+    font-size: 14px;
+    padding-inline: 9px;
   }
 }

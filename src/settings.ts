@@ -1,12 +1,25 @@
 import { pref } from "./storage.ts";
 import { $, heading, safe, btn } from "./ui.ts";
 import { catalog } from "./catalog.ts";
+const themes = {
+  ink: { label: "宣纸朱墨", next: "dark" },
+  dark: { label: "深色", next: "light" },
+  light: { label: "浅色", next: "ink" },
+} as const;
+type Mode = keyof typeof themes;
+const saved = pref("theme");
 let fs = Math.min(26, Math.max(15, Number(pref("size")) || 18)),
-  mode = pref("theme") === "light" ? "light" : "dark";
+  mode: Mode = saved === "dark" || saved === "light" ? saved : "ink";
+document.documentElement.dataset.theme = mode;
 function apply() {
   document.documentElement.dataset.theme = mode;
   document.documentElement.style.setProperty("--fs", fs + "px");
-  $("#theme")!.textContent = mode === "dark" ? "浅色" : "深色";
+  const toggle = $("#theme")!;
+  const next = themes[mode].next;
+  toggle.textContent = next === "ink" ? "朱墨" : themes[next].label;
+  toggle.title =
+    "当前为" + themes[mode].label + "，切换到" + themes[next].label;
+  toggle.setAttribute("aria-label", toggle.title);
   document
     .querySelectorAll<HTMLButtonElement>("[data-mode]")
     .forEach((b) =>
@@ -31,6 +44,7 @@ function apply() {
   progress();
 }
 function theme(t: string) {
+  if (t !== "ink" && t !== "dark" && t !== "light") return;
   if (
     document.startViewTransition &&
     !matchMedia("(prefers-reduced-motion:reduce)").matches
@@ -46,7 +60,7 @@ function theme(t: string) {
   pref("theme", t);
   apply();
 }
-$("#theme")!.onclick = () => theme(mode === "dark" ? "light" : "dark");
+$("#theme")!.onclick = () => theme(themes[mode].next);
 function size(n: number) {
   let anchor = [...document.querySelectorAll("article p,article h2")].find(
       (p) => p.getBoundingClientRect().bottom > 165,
@@ -61,7 +75,7 @@ function size(n: number) {
 function settings() {
   return (
     heading("Settings", "阅读设置") +
-    '<div class="settings line"><h2>外观</h2><div class="tabs"><button class="choice" data-mode="light">浅色</button><button class="choice" data-mode="dark">深色</button></div></div>' +
+    '<div class="settings line"><h2>外观</h2><div class="tabs theme-options"><button class="choice" data-mode="ink">宣纸朱墨 · 默认</button><button class="choice" data-mode="light">浅色</button><button class="choice" data-mode="dark">深色</button></div></div>' +
     '<div class="settings line"><h2>正文字号</h2><div class="tabs"><button class="btn" data-delta="-1" aria-label="减小字号">A−</button><output class="sizeval"></output><button class="btn" data-delta="1" aria-label="增大字号">A＋</button><button data-size="18" class="choice">默认</button></div></div>' +
     '<div class="reader"><p>' +
     safe(
