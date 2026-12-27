@@ -18,6 +18,7 @@ const storyFields = new Set([
   "version",
   "caption",
   "alternateOf",
+  "locations",
 ]);
 
 export function classify(files, before, after) {

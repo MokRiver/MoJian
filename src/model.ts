@@ -14,6 +14,7 @@ export interface Entry {
   verse?: string[];
   caption?: number;
   sample?: boolean;
+  locations?: string[];
 }
 export interface Summary extends Entry {
   rev: string;

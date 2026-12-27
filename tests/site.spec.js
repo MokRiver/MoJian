@@ -117,3 +117,21 @@ test("搜索按需取一次索引，翻页返回与新词重置", async ({ page 
   await input.fill("墨何");
   await expect(page.locator('[data-page="-1"]')).toBeDisabled();
 });
+
+test("地点卡片支持键盘打开和退出，地形加载失败仍能阅读", async ({ page }) => {
+  await page.route("**/assets/*.svg", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/");
+  const dial = page.locator(".dial");
+  await expect(dial).toHaveAttribute("aria-label", /地点链接仍可用/);
+  const marker = page.locator(".pan .studio");
+  await marker.focus();
+  await marker.press("Enter");
+  const card = page.locator("#place-studio");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("老宅");
+  await page.keyboard.press("Escape");
+  await expect(card).not.toBeVisible();
+  await expect(marker).toBeFocused();
+});

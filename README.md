@@ -61,6 +61,8 @@ git diff --check
 git status --short
 ```
 
+可选加 `--locations pond,studio` 关联地点，文章将自动出现在地点卡片里。不填则沿用原流程。可用地点见 content/places.json，庭院 courtyard、自然保护区 reserve、记忆深处 memory、深海 sea、鱼池 pond、画室 studio。老宅和灵质空间分开标注。已有文稿可在目录中加 locations，若要直达特定段落则在地点的 links 里使用固定编号。
+
 预检可选。省略 slug 时使用 story-编号，省略 summary 时自动生成公告摘要。同名异稿须加 --alternate-of 原稿编号 --edition 稿名。脚本隔离构建并验证后，一次准备正文、目录、段落编号、补丁版公告和资源清单，仍须检查并提交这五项、发 PR。每篇从最新已发布版本开始，遇并发发文请基于新 main 重新生成。已有文章修订仍按上文维护编号。
 
 ### 合并和发布
