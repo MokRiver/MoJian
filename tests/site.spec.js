@@ -160,3 +160,22 @@ test("圆盘展开后可分层返回并保留视角", async ({ page }) => {
   await expect(page.locator("#part7")).toBeInViewport();
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
 });
+
+test("宣纸朱墨默认启用，旧配色可切换并跨刷新保留", async ({ page }) => {
+  await page.goto("/#settings");
+  const root = page.locator("html");
+
+  await expect(root).toHaveAttribute("data-theme", "ink");
+  await expect(page.locator(".logo svg")).toBeVisible();
+  for (const mode of ["dark", "light", "ink"]) {
+    await page.locator("#theme").click();
+    await expect(root).toHaveAttribute("data-theme", mode);
+    await page.reload();
+    await expect(page.locator('[data-mode="' + mode + '"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  }
+  await page.locator('[data-mode="light"]').click();
+  await expect(root).toHaveAttribute("data-theme", "light");
+});

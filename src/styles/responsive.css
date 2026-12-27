@@ -1,7 +1,7 @@
 @media (hover: none) {
   .primary {
     background: var(--y);
-    color: var(--black);
+    color: var(--on-accent);
   }
   .primary:before {
     background: var(--black);

@@ -79,7 +79,7 @@ html {
 }
 .coverArt:is(:focus-visible, :hover) .tag {
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
 }
 .section {
   margin: 44px 0 24px;
@@ -192,7 +192,7 @@ input:focus {
 }
 mark {
   background: var(--y);
-  color: #161616;
+  color: var(--on-accent);
 }
 .result {
   padding-block: 12px;
@@ -214,7 +214,7 @@ mark {
 }
 .readbar #save[aria-pressed="true"] {
   background: var(--y);
-  color: var(--black);
+  color: var(--on-accent);
 }
 .readbar #save {
   min-width: 68px;
