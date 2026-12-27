@@ -4,7 +4,7 @@ test("新读者按推荐顺序连读，刷新后保留，直接进入仍按原�
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "新读者指南" }).click();
+  await page.getByRole("link", { name: "新读者指南", exact: true }).click();
   await expect(page.locator(".guide-list li")).toHaveCount(5);
   await expect(page.locator("details p")).toBeHidden();
   await page.getByRole("link", { name: /从这里开始/ }).click();
@@ -18,6 +18,7 @@ test("新读者按推荐顺序连读，刷新后保留，直接进入仍按原�
     page.getByRole("link", { name: /下一篇 · 瓶中山/ }),
   ).toBeVisible();
   await page.goto("/#stories");
+  await expect(page.locator("h1")).toHaveText("故事集");
   await page.goto("/#read/7");
   await expect(page.getByRole("link", { name: /接着读/ })).toBeVisible();
 });
