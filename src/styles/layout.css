@@ -694,15 +694,29 @@ body:has(.place-card[open]) {
 }
 
 /* The same map surface moves into the top layer during exploration. */
-.atlas #mapMode {
+#mapExplorer #mapMode {
   display: flex;
-  margin: 10px auto 0;
+  margin: 0 0 0 auto;
   min-height: 44px;
   background: var(--y);
   color: var(--black);
 }
 .atlas .dial:not(.exploring) {
-  cursor: zoom-in;
+  cursor: pointer;
+  user-select: none;
+}
+.dial .pan[inert] {
+  pointer-events: none;
+}
+.dial .pan[inert] .point {
+  display: none;
+}
+.dial:not(.exploring):is(:hover, :focus-visible) .ring {
+  stroke: var(--trace);
+}
+.dial:not(.exploring):is(:hover, :focus-visible) .route {
+  outline: 2px solid var(--ink);
+  scale: 1.04;
 }
 html:has(#mapExplorer[open]) {
   overflow: hidden;
@@ -748,9 +762,6 @@ html:has(#mapExplorer[open]) {
   border-left: 6px solid var(--y);
   padding-left: 12px;
   font-size: 20px;
-}
-#mapExplorer #mapMode {
-  margin: 0 0 0 auto;
 }
 #mapExplorer footer {
   grid-row: 3;

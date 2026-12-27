@@ -22,7 +22,10 @@ async function mountTerrain(layer: HTMLElement) {
     if (layer.isConnected)
       layer
         .closest(".dial")!
-        .setAttribute("aria-label", "地图背景未加载，地点链接仍可用");
+        .setAttribute(
+          "aria-label",
+          "展开庭院地图，地图背景未加载，地点链接仍可用",
+        );
   }
 }
 function wireMap() {
@@ -57,10 +60,9 @@ function wireMap() {
     start: [number, number];
   const toggle = $("#mapMode")!;
   const explorer = document.querySelector<HTMLDialogElement>("#mapExplorer")!;
-  const atlas = $(".atlas")!,
-    bar = $(".mapbar")!;
+  const atlas = $(".atlas")!;
   const header = explorer.querySelector("header")!;
-  const footer = explorer.querySelector("footer")!;
+
   let closing = false;
   let origin: DOMRect;
   function reveal(reverse: boolean) {
@@ -97,11 +99,13 @@ function wireMap() {
     atlas.style.minHeight = atlas.offsetHeight + "px";
     resetPointers();
     d.classList.add("exploring");
-    header.append(toggle);
+    layer.inert = false;
+    d.setAttribute("role", "group");
+    d.setAttribute("aria-label", "庭院地图，方向键移动，加减键缩放");
+    d.removeAttribute("aria-haspopup");
+    d.removeAttribute("aria-controls");
     header.after(d);
-    footer.append(bar);
-    toggle.textContent = "收起地图 ×";
-    toggle.removeAttribute("aria-haspopup");
+
     explorer.showModal();
     render();
     d.focus({ preventScroll: true });
@@ -116,24 +120,23 @@ function wireMap() {
     explorer.close();
     resetPointers();
     d.classList.remove("exploring");
-    atlas.prepend(d, bar, toggle);
+    layer.inert = true;
+    layer.removeAttribute("style");
+    d.setAttribute("role", "button");
+    d.setAttribute("aria-label", "展开庭院地图");
+    d.setAttribute("aria-haspopup", "dialog");
+    d.setAttribute("aria-controls", "mapExplorer");
+    atlas.prepend(d);
     atlas.style.minHeight = "";
-    toggle.textContent = "展开地图 ⤢";
-    toggle.setAttribute("aria-haspopup", "dialog");
     closing = false;
-    if (atlas.isConnected) {
-      render();
-      toggle.focus({ preventScroll: true });
-    }
+    if (atlas.isConnected) d.focus({ preventScroll: true });
   }
-  toggle.onclick = () => (explorer.open ? collapse() : expand());
+  toggle.onclick = collapse;
   explorer.oncancel = (e) => {
     e.preventDefault();
     collapse();
   };
-  d.onclick = (e) => {
-    if (e.target instanceof Element && !e.target.closest("button,a")) expand();
-  };
+  d.onclick = expand;
   const pos = (e: MouseEvent): [number, number] => {
     let r = d.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -141,11 +144,15 @@ function wireMap() {
   // Keep the same geographic center when switching between circle and widescreen.
   let size = 0;
   function render() {
+    if (!explorer.open) return;
     const width = d.clientWidth,
       height = d.clientHeight;
     const side = Math.min(width, height);
     if (!side) return;
-    if (size && size !== side) {
+    if (!size) {
+      x = (width - side) / 2;
+      y = (height - side) / 2;
+    } else if (size !== side) {
       x = width / 2 + ((x - lastWidth / 2) * side) / size;
       y = height / 2 + ((y - lastHeight / 2) * side) / size;
     } else {
@@ -168,8 +175,8 @@ function wireMap() {
     layer.style.setProperty("--inv", String(1 / z));
     $("#zoomVal")!.textContent = Math.round(z * 100) + "%";
   }
-  let lastWidth = d.clientWidth,
-    lastHeight = d.clientHeight;
+  let lastWidth = 0,
+    lastHeight = 0;
   function zoom(f: number, a = d.clientWidth / 2, b = d.clientHeight / 2) {
     let next = Math.min(5, Math.max(1, z * f));
     x = a - ((a - x) * next) / z;
@@ -263,6 +270,13 @@ function wireMap() {
     .querySelectorAll<HTMLButtonElement>("[data-zoom]")
     .forEach((b) => (b.onclick = () => act(b.dataset.zoom!)));
   d.onkeydown = (e) => {
+    if (!explorer.open) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        expand();
+      }
+      return;
+    }
     if (["+", "-", "=", "0"].includes(e.key)) act(e.key === "=" ? "+" : e.key);
     else if (e.key.startsWith("Arrow")) {
       x += e.key === "ArrowLeft" ? 35 : e.key === "ArrowRight" ? -35 : 0;
@@ -271,7 +285,6 @@ function wireMap() {
     } else return;
     e.preventDefault();
   };
-  render();
 }
 
 export { wireMap };
