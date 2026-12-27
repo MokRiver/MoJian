@@ -7,8 +7,14 @@ test("首页地图和窄屏布局", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.locator('[data-zoom="+"]').click();
-  await expect(page.locator("#zoomVal")).not.toHaveText("100%");
+  await expect(page.locator(".mapbar")).toBeHidden();
+  await expect(page.locator(".pan .point").first()).toBeHidden();
+  const preview = page.getByRole("button", { name: "展开庭院地图" });
+  await preview.press("+");
+  await preview.press("ArrowRight");
+  await expect(page.locator(".pan")).not.toHaveAttribute("style", /transform/);
+  await preview.press("Enter");
+  await expect(page.locator("#zoomVal")).toHaveText("100%");
 });
 test("书签在刷新后保留", async ({ page }) => {
   await page.goto("/#read/3");
@@ -69,10 +75,14 @@ test("正文直达不请求地形图，回到首页后加载地图", async ({ pa
   expect(requested).toHaveLength(1);
   const ring = page.locator(".bezel");
   const frame = await ring.boundingBox();
+  await page.locator(".dial").click();
   await page.locator('[data-zoom="+"]').click();
+  await expect(page.locator(".pan")).toHaveAttribute("style", /scale\(1\.25\)/);
+  await page.locator("#mapMode").click();
+  await expect(ring).toBeVisible();
   const after = await ring.boundingBox();
   expect(after.width).toBe(frame.width);
-  await expect(page.locator(".pan")).toHaveAttribute("style", /scale\(1\.25\)/);
+  await expect(page.locator(".pan")).not.toHaveAttribute("style", /transform/);
 });
 
 test("人物短链接、方向键切换和旧书签兼容", async ({ page }) => {
@@ -125,6 +135,7 @@ test("地点卡片支持键盘打开和退出，地形加载失败仍能阅读",
   await page.goto("/");
   const dial = page.locator(".dial");
   await expect(dial).toHaveAttribute("aria-label", /地点链接仍可用/);
+  await dial.press("Enter");
   const marker = page.locator(".pan .studio");
   await marker.focus();
   await marker.press("Enter");
@@ -153,8 +164,10 @@ test("圆盘展开后可分层返回并保留视角", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(map).toBeHidden();
   await expect(page.locator("#zoomVal")).toHaveText("125%");
-  await expect(page.locator("#mapMode")).toBeFocused();
-  await page.locator("#mapMode").click();
+  await expect(dial).toBeFocused();
+  await expect(page.locator(".mapbar")).toBeHidden();
+  await dial.click();
+  await expect(page.locator("#zoomVal")).toHaveText("125%");
   await map.locator(".route").click();
   await page.locator('#place-courtyard a[href="#read/2/7"]').click();
   await expect(page.locator("#part7")).toBeInViewport();
