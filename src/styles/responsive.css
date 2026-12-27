@@ -38,7 +38,7 @@
   }
 }
 @media (max-width: 850px) {
-  nav {
+  header nav {
     position: fixed;
     bottom: 0;
     left: 0;
