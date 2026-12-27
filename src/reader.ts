@@ -1,3 +1,4 @@
+import { annotate, meaningDialog } from "./glossary.ts";
 import { profilePath } from "./model.ts";
 import { heading, btn, row, safe, chapterName, tri, topicIndex } from "./ui.ts";
 import {
@@ -31,13 +32,17 @@ function editionLinks(id: number) {
   return `<div class="articleNav">${others.map((c) => btn("read/" + c.id, "切换至" + c.version + "　↗")).join("")}</div>`;
 }
 
-function paragraph(id: number, index: number) {
+function paragraph(
+  id: number,
+  index: number,
+  render: ReturnType<typeof annotate>,
+) {
   if (isStory(id) && index === 0) return "";
   const line = paragraphs(id)[index];
   if (line.startsWith("#"))
     return `<h2 id="part${index}">${safe(line.replace(/^#+ /, ""))}</h2>`;
   const caption = index === catalog[id].caption ? ' class="caption"' : "";
-  const text = safe(line).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const text = render(line);
   return `<p${caption} id="part${index}">${text}</p>`;
 }
 
@@ -51,6 +56,7 @@ function reader(id: number) {
       ? navigation.previous
       : fallback;
   const next = nextDoc(id);
+  const render = annotate();
   return `<div class="reader ${!isStory(id) ? "reference" : "fiction"}">
  <div class="readbar">
  <button class="btn" id="back" data-to="${back}">← 返回</button>
@@ -65,9 +71,10 @@ function reader(id: number) {
  <small>${count(id)}${isStory(id) ? "　│　" + version(id) : ""}</small>
  ${editionLinks(id)}${topicIndex(id)}
  ${readingIds(id)
-   .map((i) => paragraph(id, i))
+   .map((i) => paragraph(id, i, render))
    .join("")}
  </article>
+ ${meaningDialog}
  <div class="actions">${btn("read/" + next, "接着读 / " + titles[next], "primary")}${btn("files", "全部档案")}</div>
  </div>`;
 }

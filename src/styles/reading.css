@@ -118,3 +118,41 @@
 .character-title {
   font-size: 42px;
 }
+
+article button.term {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-indent: 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--soft);
+  background: none;
+}
+article button.term:hover,
+article button.term:focus-visible {
+  background: var(--y);
+  color: var(--black);
+}
+.definition {
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--line);
+}
+.definition h2 {
+  font-size: 1.3rem;
+  margin: 0;
+}
+.definition p {
+  line-height: 1.85;
+  max-width: 42em;
+  margin: 0.6em 0;
+}
+.definition a {
+  padding: 0;
+  font-size: 0.95rem;
+}

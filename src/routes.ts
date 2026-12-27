@@ -17,7 +17,7 @@ export function adjacentCharacter(path: string, step: number) {
 }
 export function valid(path: string) {
   if (
-    /^(home|updates|group\/(people|world)|world|stories|files|settings|search|saved)$/.test(
+    /^(home|glossary|updates|group\/(people|world)|world|stories|files|settings|search|saved)$/.test(
       path,
     ) ||
     characterAt(path)
