@@ -62,7 +62,9 @@ try {
     );
   prepare("--dry-run");
   assert.equal(git("status", "--porcelain"), "");
-  prepare();
+  assert.throws(() => prepare("--locations", "unknown"), /地点/);
+  prepare("--locations", "pond,studio");
+  assert.deepEqual(data("catalog")[id].locations, ["pond", "studio"]);
   const changed = commit();
   const files = git("diff", "--name-only", base, changed).split("\n");
   assert.equal(files.length, 5);

@@ -1,10 +1,4 @@
 {
-  "courtyard": "read/2/7",
-  "points": [
-    ["read/0/34", "自然保护区", "north"],
-    ["read/1/37", "记忆深处", "east"],
-    ["read/1/32", "深海", "west"]
-  ],
   "boards": [
     {"label":"World","title":"世界观","links":[
       ["read/2","世界规则"],["read/0/8","妖灵会馆"],["read/1/27","水墨矩阵"]

@@ -30,6 +30,25 @@ function wireMap() {
     layer = $(".pan")!;
   if (!d || !layer) return;
   mountTerrain(layer);
+  d.querySelectorAll<HTMLButtonElement>('[aria-haspopup="dialog"]').forEach(
+    (marker) => {
+      const dialog = document.getElementById(
+        marker.getAttribute("aria-controls")!,
+      ) as HTMLDialogElement;
+      marker.onclick = () => dialog.showModal();
+      dialog.onclick = (e) => {
+        if (e.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (
+          e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom
+        )
+          dialog.close();
+      };
+    },
+  );
   const points = new Map<number, [number, number]>();
   let z = 1,
     x = 0,
@@ -130,7 +149,7 @@ function wireMap() {
     true,
   );
   d.ondblclick = (e) => {
-    if (e.target instanceof Element && !e.target.closest("a"))
+    if (e.target instanceof Element && !e.target.closest("a,button"))
       zoom(z >= 5 ? 0.2 : 1.5, ...pos(e));
   };
   if (typeof ResizeObserver !== "undefined") {

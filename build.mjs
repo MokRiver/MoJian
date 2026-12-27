@@ -11,6 +11,20 @@ function add(file, data) {
   resources.set(file, data);
 }
 validateCatalog(catalog);
+const places = JSON.parse(read("content/places.json"));
+const keys = new Set(places.map((place) => place.id));
+if (keys.size !== places.length) throw Error("Duplicate place");
+for (const entry of catalog) {
+  const ids = entry.locations;
+  if (
+    ids !== undefined &&
+    (entry.category !== "stories" ||
+      !Array.isArray(ids) ||
+      new Set(ids).size !== ids.length ||
+      ids.some((id) => !keys.has(id)))
+  )
+    throw Error("无效或重复的地点 " + entry.title);
+}
 const profiles = JSON.parse(read("content/profiles.json"));
 add("catalog.json", JSON.stringify(catalog));
 // Stable paragraph IDs are public. Insert new IDs alongside new lines, never renumber.

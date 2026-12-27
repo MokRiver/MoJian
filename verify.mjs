@@ -88,7 +88,23 @@ while (todo.length) {
       view.innerHTML.includes('href="#read/'))
   )
     throw Error("updates");
-  if (t === "home") assert($(".pan svg.terrain"));
+  if (t === "home") {
+    assert($(".pan svg.terrain"));
+    for (const entry of catalog)
+      for (const location of entry.locations ?? []) {
+        assert(
+          document
+            .getElementById("place-" + location)
+            ?.querySelector(
+              'a[href="#read/' +
+                entry.id +
+                '"],a[href^="#read/' +
+                entry.id +
+                '/"]',
+            ),
+        );
+      }
+  }
   if (t === "home" && docs.some(Boolean)) throw Error("eager load");
   if (t.startsWith("read/")) {
     const n = Number(t.split("/")[1]),

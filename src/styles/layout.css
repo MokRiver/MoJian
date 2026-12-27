@@ -459,21 +459,6 @@ nav .nav .en {
   translate: -50% -50%;
   right: auto;
 }
-.dial .pan .west {
-  left: 23%;
-  top: 67%;
-}
-.dial .pan .east {
-  left: 76%;
-  top: 64%;
-}
-.dial .pan .north {
-  left: 48%;
-  top: 22%;
-}
-.dial .pan .route {
-  top: 46%;
-}
 .dial .pan .point,
 .dial .pan .route {
   white-space: nowrap;
@@ -483,15 +468,6 @@ nav .nav .en {
 }
 .dial .pan .route {
   z-index: 1;
-}
-@media (max-width: 420px) {
-  .dial .pan .point {
-    font-size: 12px;
-    padding: 0 9px;
-  }
-  .dial .pan .east {
-    left: 74%;
-  }
 }
 .categories {
   display: grid;
@@ -592,4 +568,127 @@ nav .nav .en {
   flex-wrap: wrap;
   max-width: 100%;
   row-gap: 6px;
+}
+
+/* Keep the six targets readable at the initial map scale. */
+.atlas {
+  container-type: inline-size;
+}
+.dial .pan .studio {
+  left: 21%;
+  top: 36%;
+}
+.dial .pan .pond {
+  left: 79%;
+  top: 36%;
+}
+.dial .pan .north {
+  left: 50%;
+  top: 18%;
+}
+.dial .pan .east {
+  left: 73%;
+  top: 69%;
+}
+.dial .pan .west {
+  left: 27%;
+  top: 69%;
+}
+.dial .pan .route {
+  top: 49%;
+}
+@container (max-width: 480px) {
+  .dial .pan .point {
+    padding: 0 9px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .dial .pan .route {
+    font-size: 17px;
+    padding: 6px 12px;
+    gap: 2px;
+  }
+  .dial .pan .route .en {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+}
+@container (max-width: 335px) {
+  .dial .pan .point {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .dial .pan .route {
+    padding: 4px 9px;
+    font-size: 16px;
+  }
+  .dial .pan .route .en {
+    display: none;
+  }
+}
+.place-card {
+  margin: auto;
+  width: min(420px, 92vw);
+  max-height: 85svh;
+  overflow: auto;
+  background: var(--board);
+  color: var(--ink);
+  padding: 20px 24px 14px;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--y);
+  box-shadow: 0 12px 48px #0004;
+  overscroll-behavior: contain;
+}
+.place-card::backdrop {
+  background: rgb(0 0 0 / 0.48);
+}
+.place-card header,
+.place-card a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.place-card header {
+  color: var(--ink);
+  position: static;
+  background: none;
+  border: none;
+  padding: 0;
+  height: auto;
+}
+.place-card .btn {
+  padding: 0 12px;
+  min-height: 44px;
+}
+.place-card h2 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+.place-card p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--soft);
+  margin: 0 0 18px;
+}
+.place-card a {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.place-card a:hover,
+.place-card a:focus-visible {
+  background: var(--y);
+  color: var(--black);
+}
+body:has(.place-card[open]) {
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .place-card {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    padding: 16px 20px calc(14px + env(safe-area-inset-bottom));
+  }
 }

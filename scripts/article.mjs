@@ -16,6 +16,7 @@ import { classify } from "./content-scope.mjs";
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    locations: { type: "string" },
     slug: { type: "string" },
     caption: { type: "boolean" },
     summary: { type: "string" },
@@ -26,7 +27,7 @@ const { values, positionals } = parseArgs({
 });
 if (positionals.length !== 1)
   throw Error(
-    "用法 npm run article -- 文件.txt [--caption] [--slug 英文短名] [--summary 公告摘要] [--dry-run]",
+    "用法 npm run article -- 文件.txt [--caption] [--slug 英文短名] [--summary 公告摘要] [--locations pond,studio] [--dry-run]",
   );
 const input = readFileSync(positionals[0]);
 const text = new TextDecoder("utf-8", { fatal: true })
@@ -71,6 +72,16 @@ const entry = {
 };
 if (original) entry.alternateOf = original.id;
 if (values.caption) entry.caption = 1;
+if (values.locations !== undefined) {
+  const available = read("places").map((place) => place.id);
+  const ids = values.locations.split(",").map((id) => id.trim());
+  if (
+    ids.some((id) => !available.includes(id)) ||
+    new Set(ids).size !== ids.length
+  )
+    throw Error("请指定有效且不重复的地点 " + available.join(", "));
+  entry.locations = ids;
+}
 catalog.push(entry);
 validateCatalog(catalog);
 const article = "content/" + id + ".txt";
