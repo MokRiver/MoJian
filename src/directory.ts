@@ -4,7 +4,6 @@ import {
   count,
   catalog,
   titles,
-  version,
   allStories,
   editions,
 } from "./catalog.ts";
@@ -28,13 +27,13 @@ function stories() {
           "</h2><p>" +
           safe(catalog[n].excerpt) +
           '</p><div class="actions">' +
-          btn("read/" + n, "阅读" + version(n) + "　↗", "primary") +
+          btn("read/" + n, "阅读正文", "primary") +
           (hasIndex(n)
             ? btn("toc/" + n, "目录 · " + catalog[n].chapters + " 章")
             : "") +
           editions(n)
             .map((c) => c.id)
-            .map((i) => btn("read/" + i, "阅读" + version(i)))
+            .map((i) => btn("read/" + i, "阅读正文"))
             .join("") +
           "</div></div>",
       )
@@ -71,15 +70,11 @@ function storiesPage() {
     heading(
       "Stories",
       "故事集",
-      "<small>" +
-        primaryStories.length +
-        " 篇故事 / " +
-        allStories.length +
-        " 份稿件</small>",
+      "<small>" + primaryStories.length + " 篇故事</small>",
     ) +
     stories() +
     section("Reading history", "继续阅读") +
-    (allStories.map((n) => resume(n)).join("") ||
+    (allStories.map((n) => resume(n, "阅读正文")).join("") ||
       '<p class="sub">打开一篇故事，下次可以从上次读到的位置继续。</p>')
   );
 }

@@ -31,20 +31,27 @@ export const chapters = (n: number) =>
     (i) => (!isStory(n) || i !== 0) && paragraphs(n)[i].startsWith("#"),
   );
 export const version = (id: number) => catalog[id].version;
-export const allStories = catalog.filter((c) => isStory(c.id)).map((c) => c.id);
+export const allStories = catalog
+  .filter((c) => !c.unlisted && isStory(c.id))
+  .map((c) => c.id);
 export const primaryStories = allStories
   .filter((id) => catalog[id].alternateOf == null)
   .reverse();
 export const storyRoot = (id: number) => catalog[id].alternateOf ?? id;
 export const editions = (id: number) =>
-  catalog.filter((c) => storyRoot(c.id) === storyRoot(id) && c.id !== id);
+  catalog.filter(
+    (c) => !c.unlisted && storyRoot(c.id) === storyRoot(id) && c.id !== id,
+  );
 const ordered = [
   ...characters.map((c) => c.id),
   ...catalog.filter((c) => c.category === "world").map((c) => c.id),
   ...primaryStories.flatMap((id) => [id, ...editions(id).map((c) => c.id)]),
 ];
 export const nextDoc = (id: number) =>
-  ordered[(ordered.indexOf(id) + 1) % ordered.length];
+  ordered[
+    (ordered.indexOf(catalog[id].unlisted ? storyRoot(id) : id) + 1) %
+      ordered.length
+  ];
 export const nameOf = (id: number) =>
   titles[id] + (isStory(id) ? " / " + version(id) : "");
 const inflight = new Map<number, Promise<void>>();

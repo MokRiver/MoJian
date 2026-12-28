@@ -52,6 +52,7 @@
     "title": "同路",
     "version": "重写稿",
     "alternateOf": 3,
+    "unlisted": true,
     "slug": "tonglu-rewrite",
     "category": "stories"
   },

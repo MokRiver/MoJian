@@ -12,6 +12,7 @@ function card(place: Place) {
   const links = [...place.links];
   for (const story of catalog) {
     if (
+      !story.unlisted &&
       story.locations?.includes(place.id) &&
       !links.some(([url]) => url.split("/")[1] === String(story.id))
     )

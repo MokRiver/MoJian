@@ -8,7 +8,11 @@ const themes = {
 } as const;
 type Mode = keyof typeof themes;
 const saved = pref("theme");
-let fs = Math.min(26, Math.max(15, Number(pref("size")) || 18)),
+const savedSize = Number(pref("size"));
+let fs =
+    Number.isInteger(savedSize) && savedSize >= 15 && savedSize <= 26
+      ? savedSize
+      : 18,
   mode: Mode = saved === "dark" || saved === "light" ? saved : "ink";
 document.documentElement.dataset.theme = mode;
 function apply() {
