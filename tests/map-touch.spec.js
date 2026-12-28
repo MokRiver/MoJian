@@ -41,9 +41,9 @@ test("地图默认让页面滚动，收起恢复滚动，复位保留探索模�
   await expect(dial).toHaveCSS("touch-action", "auto");
   await openMap(page);
   await page.locator(".dial .route").tap();
-  await expect(page.locator("#place-courtyard")).toBeVisible();
-  await page.locator('#place-courtyard a[href="#read/2/7"]').tap();
-  await expect(page.locator("#part7")).toBeInViewport();
+  await expect(page.locator("#place-courtyard-name")).toHaveText("曲池别院");
+  await page.locator('#place-courtyard a[href="#read/2/29"]').tap();
+  await expect(page.locator("#part29")).toBeInViewport();
 });
 
 // Chromium can dispatch a native swipe. WebKit covers touch targets and mode changes above.
