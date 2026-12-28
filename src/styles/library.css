@@ -123,34 +123,121 @@ html {
   font-size: 15px;
   padding: 0 15px;
 }
-.rail2 {
-  border-left: 2px solid var(--line);
-  margin: 26px 0 0 8px;
+.chronicle {
+  position: relative;
+  margin: 36px auto;
+  background: linear-gradient(var(--line), var(--line)) center / 2px 100%
+    no-repeat;
+}
+.epoch {
+  display: flow-root;
+  padding-bottom: 12px;
+}
+.epoch h2.num {
+  width: fit-content;
+  margin: 0 auto 24px;
+  padding: 6px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  clip-path: var(--clip);
 }
 .event {
   position: relative;
-  padding: 0 0 36px 30px;
+  width: calc(50% - 44px);
+  background: var(--board);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border-top: 2px solid var(--line);
 }
-.event:before {
+.event[data-side="right"] {
+  margin-left: auto;
+}
+.event::before,
+.event::after {
   content: "";
   position: absolute;
-  left: -8px;
-  top: 8px;
-  width: 14px;
-  height: 14px;
-  background: var(--ink);
+  top: 26px;
+  background: var(--trace);
+}
+.event::before {
+  left: 100%;
+  width: 44px;
+  height: 2px;
+  transform: skewY(-20deg);
+  transform-origin: right;
+}
+.event::after {
+  left: calc(100% + 39px);
+  width: 10px;
+  height: 10px;
+  transform: translateY(-4px) rotate(45deg);
+}
+.event[data-side="right"]::before {
+  left: -44px;
+  transform: skewY(20deg);
+  transform-origin: left;
+}
+.event[data-side="right"]::after {
+  left: -49px;
+}
+.event:has([aria-current]),
+.event:hover {
+  border-color: var(--trace);
+}
+.event small {
+  color: var(--soft);
+  letter-spacing: 0.06em;
+}
+.event h3 {
+  font-size: 21px;
+  margin: 6px 0;
+}
+.event h3 span,
+.event h3 a:hover {
+  color: var(--trace);
 }
 .event p {
-  max-width: 40em;
-  margin-top: 10px;
-  line-height: 1.95;
+  line-height: 1.85;
+  margin: 6px 0 14px;
   color: var(--soft);
 }
-.event h2 {
-  font-size: 22px;
+.event .sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .event .btn {
-  margin-top: 14px;
+  font-size: 14px;
+  min-height: 42px;
+  padding: 0 13px;
+}
+@media (max-width: 760px) {
+  .chronicle {
+    background-position: 7px center;
+  }
+  .epoch h2.num {
+    margin: 0 0 18px;
+    font-size: 18px;
+  }
+  .event {
+    width: calc(100% - 30px);
+    margin: 0 0 18px 30px;
+    padding: 15px;
+  }
+  .chronicle .event::before {
+    left: -22px;
+    width: 22px;
+    transform: skewY(20deg);
+    transform-origin: left;
+  }
+  .chronicle .event::after {
+    left: -27px;
+  }
+  .event h3 {
+    font-size: 19px;
+  }
 }
 .searchbox {
   display: flex;
@@ -377,12 +464,6 @@ article [id].found {
   .intro .actions .btn {
     padding: 0 12px;
     font-size: 14px;
-  }
-  .event {
-    padding-left: 20px;
-  }
-  .event h2 {
-    font-size: 19px;
   }
   .top .tools .btn {
     font-size: 13px;

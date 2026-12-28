@@ -138,7 +138,8 @@ async function draw(restore: boolean) {
     (key === "read" ? nameOf(Number(id)) : $("h1")!.textContent) + " / 墨间";
   apply();
   if (key !== "search") view.focus({ preventScroll: true });
-  let el = part && $("#part" + part);
+  let el =
+    key === "world" && id ? $("#event-" + id) : part && $("#part" + part);
   scrollTo(
     0,
     restore && positions[route] != null
@@ -170,7 +171,9 @@ function go(to: string, guided = false) {
   if (view.classList.contains("leave")) return;
   if (to === navigation.active) {
     const part = to.split("/")[2];
-    const anchor = part && $("#part" + part);
+    const anchor = to.startsWith("world/")
+      ? $("#event-" + to.slice(6))
+      : part && $("#part" + part);
     scrollTo(
       0,
       anchor ? anchor.getBoundingClientRect().top + scrollY - 166 : 0,

@@ -1,3 +1,4 @@
+import chronology from "../content/chronology.json";
 import { catalog, characters, isStory, hasIndex } from "./catalog.ts";
 import { profilePath } from "./model.ts";
 export const navigation = { active: "", previous: "" };
@@ -20,7 +21,8 @@ export function valid(path: string) {
     /^(home|guide|glossary|updates|group\/(people|world)|world|stories|files|settings|search|saved)$/.test(
       path,
     ) ||
-    characterAt(path)
+    characterAt(path) ||
+    chronology.some((event) => path === "world/" + event.id)
   )
     return path;
   const match = /^(read|toc)\/(0|[1-9]\d{0,5})(?:\/(0|[1-9]\d{0,6}))?$/.exec(

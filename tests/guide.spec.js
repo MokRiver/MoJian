@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+const chronology = JSON.parse(readFileSync("content/chronology.json", "utf8"));
 import { test, expect } from "@playwright/test";
 
 test("新读者按推荐顺序连读，刷新后保留，直接进入仍按原顺序", async ({
@@ -30,7 +32,7 @@ test("记忆线索、年表和指南直接可读", async ({ page }) => {
     await expect(link).toBeVisible();
   await page.goto("/#world");
   const events = page.locator(".event p");
-  await expect(events).toHaveCount(6);
+  await expect(events).toHaveCount(chronology.length);
   for (const item of await events.all()) await expect(item).toBeVisible();
   await expect(page.locator('.event a[href="#read/8"]')).toBeVisible();
   await page.goto("/#guide");
@@ -69,4 +71,34 @@ test("多章故事跳章保留推荐路径，短篇不显示空目录", async ({
   await expect(
     page.locator('.topicIndex,.readbar a[href="#toc/7"]'),
   ).toHaveCount(0);
+});
+
+test("年表分组、窄屏布局与事件链接", async ({ page }) => {
+  await page.goto("/#world/found");
+  const entry = page.locator("#event-found");
+  await expect(entry).toBeInViewport();
+  await expect(entry.locator("h3 a")).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await expect(
+    page.locator(".epoch h2").filter({ hasText: "2026 年" }),
+  ).toHaveCount(1);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const coords = await page
+    .locator(".event")
+    .evaluateAll((items) =>
+      items.slice(0, 2).map((x) => x.getBoundingClientRect().left),
+    );
+  expect(coords[0] === coords[1]).toBe(page.viewportSize().width <= 760);
+  await page.locator("#event-bottle h3 a").click();
+  await expect(page).toHaveURL(/#world\/bottle$/);
+  await page.reload();
+  await expect(page.locator("#event-bottle")).toBeInViewport();
+  await page.locator('#event-bottle a[href="#read/4"]').click();
+  await expect(page.locator("article h1")).toHaveText("瓶中山");
 });

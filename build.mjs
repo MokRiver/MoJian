@@ -29,6 +29,41 @@ const profiles = JSON.parse(read("content/profiles.json"));
 add("catalog.json", JSON.stringify(catalog));
 // Stable paragraph IDs are public. Insert new IDs alongside new lines, never renumber.
 const anchors = JSON.parse(read("content/anchors.json"));
+const eventIds = new Set();
+for (const event of JSON.parse(read("content/chronology.json"))) {
+  const { id, year, endYear, order, title, date, summary, links, approx } =
+    event;
+  if (
+    typeof id !== "string" ||
+    !/^[a-z][a-z0-9-]*$/.test(id) ||
+    eventIds.has(id)
+  )
+    throw Error("Invalid chronology ID " + id);
+  eventIds.add(id);
+  if (
+    !Number.isSafeInteger(year) ||
+    year < 1 ||
+    !Number.isSafeInteger(order) ||
+    (endYear !== undefined &&
+      (!Number.isSafeInteger(endYear) || endYear <= year)) ||
+    (approx !== undefined && typeof approx !== "boolean") ||
+    ![title, date, summary].every((x) => typeof x === "string" && x.trim()) ||
+    !Array.isArray(links)
+  )
+    throw Error("Invalid chronology entry " + id);
+  for (const [route, label] of links) {
+    const match = /^read\/(0|[1-9]\d*)(?:\/(0|[1-9]\d*))?$/.exec(route);
+    if (
+      !match ||
+      !catalog[match[1]] ||
+      catalog[match[1]].unlisted ||
+      (match[2] && !anchors[match[1]].includes(Number(match[2]))) ||
+      typeof label !== "string" ||
+      !label.trim()
+    )
+      throw Error("Invalid chronology link " + id);
+  }
+}
 const searchRows = [];
 const summaries = catalog.map((entry, i) => {
   const { id, title, version, category } = entry;
