@@ -28,7 +28,8 @@ async function buildIndex() {
   if (!response.ok) throw Error("index");
   const texts: string[][] = await response.json();
   const byChar = new Map<string, Row[]>();
-  catalog.forEach(({ id: n }) => {
+  catalog.forEach(({ id: n, unlisted }) => {
+    if (unlisted) return;
     if (texts[n].length !== readingIds(n).length) throw Error("index length");
     texts[n].forEach((text, position) => {
       const row = { n, position, text, lower: text.toLowerCase() };

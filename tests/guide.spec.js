@@ -37,18 +37,19 @@ test("记忆线索、年表和指南直接可读", async ({ page }) => {
   await expect(page.locator('.guide-notes a[href="#read/1/44"]')).toBeVisible();
   await expect(page.locator("details")).toHaveCount(0);
 });
-test("同路换稿后继续指南，普通阅读不受影响", async ({ page }) => {
-  await page.goto("/#guide");
-  await page.locator('.guide-list a[href="#read/3"]').click();
-  await page.locator('.articleNav a[href="#read/5"]').click();
+test("故事卡片统一入口，隐藏异稿仍兼容旧链接", async ({ page }) => {
+  await page.goto("/#stories");
+  await expect(page.locator('.book a[href="#read/3"]')).toHaveText("阅读正文");
   await expect(
-    page.getByRole("link", { name: /下一篇 · 瓶中山/ }),
-  ).toHaveAttribute("href", "#read/4");
-  await page.reload();
-  await page.locator('.articleNav a[href="#read/3"]').click();
-  await expect(
-    page.getByRole("link", { name: /下一篇 · 瓶中山/ }),
-  ).toBeVisible();
+    page.locator(".book .primary").filter({ hasNotText: /^阅读正文$/ }),
+  ).toHaveCount(0);
+  await expect(page.locator('a[href="#read/5"]')).toHaveCount(0);
+  await page.locator('.book a[href="#read/3"]').click();
+  await expect(page.locator("article h1")).toHaveText("同路");
+  await expect(page.locator('a[href="#read/5"]')).toHaveCount(0);
+  await page.goto("/#read/5/2");
+  await expect(page.locator("#part2")).toBeVisible();
+  await expect(page.locator('.articleNav a[href="#read/3"]')).toBeVisible();
 });
 test("多章故事跳章保留推荐路径，短篇不显示空目录", async ({ page }) => {
   await page.goto("/#guide");

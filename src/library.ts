@@ -5,7 +5,11 @@ import { navigation } from "./routes.ts";
 type Position = { n: number; i: number; p?: number };
 function loadData(k: "recent" | "marks", def: Position[]): Position[] {
   try {
-    const arr = JSON.parse(pref(k) ?? "[]") as Position[];
+    const raw = pref(k);
+    if (!raw || raw.length > 128 * 1024) return def;
+    const arr: Position[] = JSON.parse(raw);
+    if (!Array.isArray(arr)) return def;
+    const seen = new Set<string>();
     return arr
       .filter(
         (m) =>
@@ -20,20 +24,27 @@ function loadData(k: "recent" | "marks", def: Position[]): Position[] {
               m.p >= 0 &&
               m.p <= 100)),
       )
-      .slice(0, 2000);
+      .filter(({ n, i }) => {
+        const id = k === "recent" ? String(n) : n + "/" + i;
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      })
+      .slice(0, k === "recent" ? catalog.length : 2000)
+      .map(({ n, i, p }) => (k === "recent" ? { n, i, p } : { n, i }));
   } catch {
     return def;
   }
 }
 let marks = loadData("marks", []),
-  recent = loadData("recent", []),
+  recent = loadData("recent", []).filter((r) => !catalog[r.n].unlisted),
   toastTimer: number | undefined;
 function toast(text: string) {
   clearTimeout(toastTimer);
   $("#msg")!.textContent = text;
   toastTimer = setTimeout(() => ($("#msg")!.textContent = ""), 1800);
 }
-function resume(id?: number) {
+function resume(id?: number, label = "继续阅读") {
   const r = id === undefined ? recent[0] : recent.find((r) => r.n === id);
   if (!r || !catalog[r.n].parts.includes(r.i)) return "";
   return (
@@ -42,7 +53,7 @@ function resume(id?: number) {
     "%</small><strong>" +
     nameOf(r.n) +
     "</strong></div>" +
-    btn(cleanPath(r.n, r.i), "继续阅读　→") +
+    btn(cleanPath(r.n, r.i), label) +
     "</div>"
   );
 }
@@ -62,6 +73,7 @@ function remember() {
   if (!navigation.active.startsWith("read/")) return;
   let { n, i } = currentPart(),
     p = parseInt($("output[aria-label]")?.textContent ?? "0") || 0;
+  if (catalog[n].unlisted) return;
   recent = [{ n, i, p }, ...recent.filter((x) => x.n !== n)].slice(
     0,
     catalog.length,
@@ -79,6 +91,8 @@ function savedState() {
 }
 function toggleMark(n: number, i: number) {
   let at = marks.findIndex((m) => m.n === n && m.i === i);
+  if (at < 0 && marks.length >= 2000)
+    return toast("书签已满，请先移除不需要的书签");
   if (at < 0) marks.unshift({ n, i });
   else marks.splice(at, 1);
   pref("marks", JSON.stringify(marks));

@@ -192,3 +192,18 @@ test("宣纸朱墨默认启用，旧配色可切换并跨刷新保留", async ({
   await page.locator('[data-mode="light"]').click();
   await expect(root).toHaveAttribute("data-theme", "light");
 });
+
+test("书架过滤损坏、越界及重复数据并保留有效书签", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "ink.marks",
+      JSON.stringify([null, { n: 3, i: 2 }, { n: 3, i: 2 }, { n: 999, i: 1 }]),
+    );
+    localStorage.setItem("ink.recent", "[".repeat(140000));
+    localStorage.setItem("ink.size", "Infinity");
+  });
+  await page.goto("/#saved");
+  await expect(page.locator('#view a[href="#read/3/2"]')).toHaveCount(1);
+  await expect(page.locator('#view a[href="#read/999/1"]')).toHaveCount(0);
+  await expect(page.locator("html")).toHaveCSS("--fs", "18px");
+});

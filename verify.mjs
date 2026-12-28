@@ -170,7 +170,7 @@ while (todo.length) {
 }
 
 for (const c of catalog) {
-  assert(seen.has("read/" + c.id));
+  assert.equal(seen.has("read/" + c.id), !c.unlisted);
   if (c.category === "people") {
     const path = c.alias ?? "character/" + c.slug;
     assert(seen.has(path), path);
@@ -192,9 +192,10 @@ $("#searchInput").value = "墨鱼";
 $("#searchInput").dispatchEvent(new window.Event("input", { bubbles: true }));
 await tick();
 assert.equal(document.querySelectorAll("#hits a").length, 20);
-while (!$('#hits a[href^="#read/5/"]')) {
+while (true) {
+  assert(!$('#hits a[href^="#read/5/"]'));
   const next = $('[data-page="1"]');
-  assert(next && !next.disabled);
+  if (!next || next.disabled) break;
   next.click();
 }
 await visit("read/0/34");
@@ -279,3 +280,52 @@ for (const row of editions) {
 }
 assert(last);
 console.log("Public version", last.join("."));
+
+// Check the built document and the exact bytes scheduled for publication.
+const doc = new JSDOM(html).window.document;
+const policy = doc.querySelector(
+  'meta[http-equiv="Content-Security-Policy"]',
+)?.content;
+assert.deepEqual(
+  policy
+    ?.split(";")
+    .map((s) => s.trim())
+    .sort(),
+  [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].sort(),
+);
+assert.equal(
+  doc.querySelector('meta[name="referrer"]')?.content,
+  "no-referrer",
+);
+assert(!doc.querySelector("script:not([src]),iframe,object,embed,base"));
+const manifest = JSON.parse(fs.readFileSync(".release-assets.json", "utf8"));
+for (const el of doc.querySelectorAll("[src],[href]")) {
+  const value = el.getAttribute("src") ?? el.getAttribute("href");
+  if (value.startsWith("#")) continue;
+  assert(
+    value.startsWith("./assets/") && manifest.current.includes(value.slice(2)),
+  );
+}
+const { createHash: digestFactory } = await import("node:crypto");
+for (const path of ["index.html", "catalog.json", ...manifest.current]) {
+  assert.match(
+    path,
+    /^(?:index\.html|catalog\.json|(?:assets|articles)\/[a-zA-Z0-9_-]+\.[a-z]+)$/,
+  );
+  assert.equal(
+    digestFactory("sha256")
+      .update(fs.readFileSync("docs/" + path))
+      .digest("hex"),
+    manifest.hashes[path],
+    path,
+  );
+}

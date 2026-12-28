@@ -7,6 +7,7 @@ export interface Entry {
   category: Category;
   version: string;
   alternateOf?: number;
+  unlisted?: boolean;
   label?: string;
   alias?: "people" | "orca";
   portrait?: string;
@@ -84,6 +85,11 @@ export function validateCatalog(entries: Entry[]) {
         !c.verse.every((line) => typeof line === "string"))
     )
       fail("verse");
+    if (
+      c.unlisted != null &&
+      (typeof c.unlisted !== "boolean" || c.alternateOf == null)
+    )
+      fail("unlisted");
     if (c.alternateOf != null) {
       const original = entries[c.alternateOf];
       if (

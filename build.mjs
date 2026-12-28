@@ -53,9 +53,11 @@ const summaries = catalog.map((entry, i) => {
   const order = readingOrder(parts, profiles[id]);
   const paragraph = new Map(parts.map((part, index) => [part, lines[index]]));
   searchRows.push(
-    order.map((part) =>
-      paragraph.get(part).replace(/^#+ */, "").replaceAll("**", "").trim(),
-    ),
+    entry.unlisted
+      ? []
+      : order.map((part) =>
+          paragraph.get(part).replace(/^#+ */, "").replaceAll("**", "").trim(),
+        ),
   );
   const portrait = entry.portrait
     ? asset(

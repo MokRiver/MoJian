@@ -28,7 +28,7 @@ export function guide() {
     heading("Start here", "新读者指南") +
     '<p class="guide-intro">墨何是一头爱画鱼的老龙。墨鱼是只虎鲸，负责把老龙随手搁下的画一张张收好。听见谁喊「老墨」，多半是墨鱼在叫他。</p>' +
     section("Reading order", "建议阅读顺序") +
-    '<p class="sub">先读相遇，再回头看更早的事。按这个顺序读，文末可以直接去下一篇。《同路》有两份稿件，选读一份就好。</p>' +
+    '<p class="sub">先读相遇，再回头看更早的事。按这个顺序读，文末可以直接去下一篇。</p>' +
     '<ol class="guide-list">' +
     stories
       .map(
