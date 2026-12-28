@@ -34,7 +34,10 @@ test("记忆线索、年表和指南直接可读", async ({ page }) => {
   const events = page.locator(".event p");
   await expect(events).toHaveCount(chronology.length);
   for (const item of await events.all()) await expect(item).toBeVisible();
-  await expect(page.locator('.event a[href="#read/8"]')).toBeVisible();
+  await expect(page.locator('#event-found a[href="#read/8"]')).toBeVisible();
+  await expect(
+    page.locator('#event-photo a[href="#read/8/545"]'),
+  ).toBeVisible();
   await page.goto("/#guide");
   await expect(page.locator('.guide-notes a[href="#read/1/44"]')).toBeVisible();
   await expect(page.locator("details")).toHaveCount(0);
