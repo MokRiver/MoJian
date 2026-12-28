@@ -24,7 +24,7 @@ async function mountTerrain(layer: HTMLElement) {
         .closest(".dial")!
         .setAttribute(
           "aria-label",
-          "展开庭院地图，地图背景未加载，地点链接仍可用",
+          "展开曲池别院地图，地图背景未加载，地点链接仍可用",
         );
   }
 }
@@ -101,7 +101,7 @@ function wireMap() {
     d.classList.add("exploring");
     layer.inert = false;
     d.setAttribute("role", "group");
-    d.setAttribute("aria-label", "庭院地图，方向键移动，加减键缩放");
+    d.setAttribute("aria-label", "曲池别院地图，方向键移动，加减键缩放");
     d.removeAttribute("aria-haspopup");
     d.removeAttribute("aria-controls");
     header.after(d);
@@ -123,7 +123,7 @@ function wireMap() {
     layer.inert = true;
     layer.removeAttribute("style");
     d.setAttribute("role", "button");
-    d.setAttribute("aria-label", "展开庭院地图");
+    d.setAttribute("aria-label", "展开曲池别院地图");
     d.setAttribute("aria-haspopup", "dialog");
     d.setAttribute("aria-controls", "mapExplorer");
     atlas.prepend(d);
