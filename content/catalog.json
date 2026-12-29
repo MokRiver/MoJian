@@ -78,5 +78,13 @@
     "category": "stories",
     "slug": "zhaodaole",
     "caption": 1
+  },
+  {
+    "id": 9,
+    "title": "画龙",
+    "version": "正文",
+    "category": "stories",
+    "slug": "hualong",
+    "caption": 1
   }
 ]
