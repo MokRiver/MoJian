@@ -9,7 +9,7 @@ test("首页地图和窄屏布局", async ({ page }) => {
   ).toBe(true);
   await expect(page.locator(".mapbar")).toBeHidden();
   await expect(page.locator(".pan .point").first()).toBeHidden();
-  const preview = page.getByRole("button", { name: "展开庭院地图" });
+  const preview = page.getByRole("button", { name: "展开曲池别院地图" });
   await preview.press("+");
   await preview.press("ArrowRight");
   await expect(page.locator(".pan")).not.toHaveAttribute("style", /transform/);
@@ -114,8 +114,14 @@ test("搜索按需取一次索引，翻页返回与新词重置", async ({ page 
   const input = page.locator("#searchInput");
   await input.fill("墨鱼");
   await expect(page.locator("#hits a")).toHaveCount(20);
-  await page.locator('[data-page="1"]').click();
-  await expect(page.locator('[data-page="-1"]')).toBeEnabled();
+  const next = page.locator('[data-page="1"]');
+  const previous = page.locator('[data-page="-1"]');
+  await expect(next).toHaveCount(2);
+  await expect(previous).toHaveCount(2);
+  await next.first().click();
+  await expect(page.locator("#hits a").first()).toBeFocused();
+  await expect(previous.first()).toBeEnabled();
+  await expect(previous.last()).toBeEnabled();
   expect(requests.filter((x) => x.includes("/articles/"))).toHaveLength(0);
   expect(requests.filter((x) => x.includes("/assets/"))).toHaveLength(1);
   const link = page.locator("#hits a").first(),
@@ -125,7 +131,8 @@ test("搜索按需取一次索引，翻页返回与新词重置", async ({ page 
   await page.goBack();
   await expect(link).toHaveAttribute("href", href);
   await input.fill("墨何");
-  await expect(page.locator('[data-page="-1"]')).toBeDisabled();
+  await expect(previous.first()).toBeDisabled();
+  await expect(previous.last()).toBeDisabled();
 });
 
 test("地点卡片支持键盘打开和退出，地形加载失败仍能阅读", async ({ page }) => {
@@ -157,7 +164,7 @@ test("圆盘展开后可分层返回并保留视角", async ({ page }) => {
   await expect(map).toBeVisible();
   await map.locator('[data-zoom="+"]').click();
   await map.locator(".route").click();
-  await expect(page.locator("#place-courtyard")).toBeVisible();
+  await expect(page.locator("#place-courtyard-name")).toHaveText("曲池别院");
   await page.keyboard.press("Escape");
   await expect(page.locator("#place-courtyard")).toBeHidden();
   await expect(map).toBeVisible();
@@ -169,8 +176,8 @@ test("圆盘展开后可分层返回并保留视角", async ({ page }) => {
   await dial.click();
   await expect(page.locator("#zoomVal")).toHaveText("125%");
   await map.locator(".route").click();
-  await page.locator('#place-courtyard a[href="#read/2/7"]').click();
-  await expect(page.locator("#part7")).toBeInViewport();
+  await page.locator('#place-courtyard a[href="#read/2/29"]').click();
+  await expect(page.locator("#part29")).toBeInViewport();
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
 });
 

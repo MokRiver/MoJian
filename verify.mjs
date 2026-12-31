@@ -148,17 +148,21 @@ while (todo.length) {
     throw Error("profile summary");
   if (t === "world") {
     const rendered = view.innerHTML;
-    if ((rendered.match(/class="event"/g) || []).length !== 6)
-      throw Error("chronology count");
-    if (rendered.split("<h2>近一两年</h2>").length !== 2)
-      throw Error("chronology grouping");
+    const events = data("chronology");
+    assert.equal(view.querySelectorAll(".event").length, events.length);
+    assert.equal(
+      view.querySelectorAll(".epoch").length,
+      new Set(events.map((e) => [e.year, e.endYear, !!e.approx].join("/")))
+        .size,
+    );
+    for (const event of events)
+      assert(
+        view.querySelector(
+          "#event-" + event.id + ' a[href="#world/' + event.id + '"]',
+        ),
+      );
     if (/记忆生物|海洋馆/.test(rendered) || rendered.includes("<h2>未来</h2>"))
       throw Error("world rules leaked into chronology");
-    if (
-      !rendered.includes('href="#read/4"') ||
-      !rendered.includes('href="#read/1/44"')
-    )
-      throw Error("recent event links");
   }
   if (t === "read/2" && !view.innerHTML.includes("深海记忆海洋馆"))
     throw Error("world reference missing");
@@ -192,6 +196,15 @@ $("#searchInput").value = "墨鱼";
 $("#searchInput").dispatchEvent(new window.Event("input", { bubbles: true }));
 await tick();
 assert.equal(document.querySelectorAll("#hits a").length, 20);
+const firstHit = $("#hits a").hash;
+assert.equal(document.querySelectorAll("#hits nav").length, 2);
+$('#hits nav:first-of-type [data-page="1"]').click();
+await tick();
+assert.notEqual($("#hits a").hash, firstHit);
+assert.equal(document.activeElement, $("#hits a"));
+$('#hits nav:last-of-type [data-page="-1"]').click();
+await tick();
+assert.equal($("#hits a").hash, firstHit);
 while (true) {
   assert(!$('#hits a[href^="#read/5/"]'));
   const next = $('[data-page="1"]');
