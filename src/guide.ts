@@ -1,16 +1,25 @@
 import { catalog, count, storyRoot } from "./catalog.ts";
 import { heading, btn, safe, section } from "./ui.ts";
+import { unfinished } from "./library.ts";
 import entries from "../content/guide.json";
 
 const stories = entries.map((item) => {
   const story = catalog.find(
-    (c) => c.slug === item.slug && c.category === "stories",
+    (c) => c.slug === item.slug && c.category === "stories" && !c.unlisted,
   );
   if (!story) throw Error("Unknown guide story " + item.slug);
   return { ...item, ...story };
 });
 function guidedLink(id: number, label: string) {
   return `<a class="btn primary" data-guided href="#read/${id}">${safe(label)}　↗</a>`;
+}
+function storyLinks(id: number, first: boolean) {
+  const saved = unfinished(id);
+  if (!saved) return guidedLink(id, first ? "从这里开始" : "阅读这篇");
+  return `<div class="actions">
+    <a class="btn primary" data-guided href="#read/${id}/${saved.i}">继续阅读 · ${saved.p}%</a>
+    <a class="btn" data-guided href="#read/${id}">从头阅读</a>
+  </div>`;
 }
 export function onward(id: number) {
   if (history.state?.guided !== id) return "";
@@ -33,7 +42,7 @@ export function guide() {
     stories
       .map(
         ({ title, id, note, words }, i) =>
-          `<li><div class="en">0${i + 1}　/　${count(id)}　·　约 ${Math.ceil(words / 450)} 分钟</div><h2>${safe(title)}</h2><p>${safe(note)}</p>${guidedLink(id, i ? "阅读这篇" : "从这里开始")}</li>`,
+          `<li><div class="en">${String(i + 1).padStart(2, "0")}　/　${count(id)}　·　约 ${Math.ceil(words / 450)} 分钟</div><h2>${safe(title)}</h2><p>${safe(note)}</p>${storyLinks(id, i === 0)}</li>`,
       )
       .join("") +
     "</ol>" +

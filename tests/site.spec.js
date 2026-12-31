@@ -25,6 +25,65 @@ test("书签在刷新后保留", async ({ page }) => {
   await page.goto("/#saved");
   await expect(page.locator("#marked a")).toHaveCount(1);
 });
+test("指南可从有效段落续读，跳章后保留连读顺序", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "ink.recent",
+      JSON.stringify([
+        { n: 9, i: 999999, p: 88 },
+        { n: 9, i: 94, p: 27 },
+        { n: 3, i: 1, p: 0 },
+        { n: 5, i: 2, p: 35 },
+        { n: 7, i: 110, p: 100 },
+      ]),
+    );
+  });
+  await page.goto("/#guide");
+  const list = page.locator(".guide-list");
+  await expect(list.locator("h2")).toHaveText([
+    "纸上有鱼",
+    "画龙",
+    "同路",
+    "瓶中山",
+    "半尺",
+    "找到了",
+  ]);
+  await expect(list.getByText(/继续阅读/)).toHaveCount(1);
+  await expect(list.getByText("从头阅读")).toHaveAttribute("href", "#read/9");
+  await expect(page.locator(".guide-notes")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await list.getByText("继续阅读 · 27%").click();
+  await expect(page.locator("#part94")).toBeInViewport();
+  await page.locator('.readbar a[href="#toc/9"]').click();
+  await page.locator('a.row[href="#read/9/33"]').click();
+  await expect(page.locator("#part33")).toBeInViewport();
+  await page.locator('.reader .actions a[data-guided][href="#read/3"]').click();
+  await expect(page.locator("article h1")).toHaveText("同路");
+  await expect(page.locator(".reader .actions a[data-guided]")).toHaveAttribute(
+    "href",
+    "#read/4",
+  );
+});
+
+test("年表中的祠前相遇直达原文章节，不自动进入指南模式", async ({ page }) => {
+  await page.goto("/#world/hualong");
+  const event = page.locator("#event-hualong");
+  await expect(event).toBeInViewport();
+  await expect(event.locator('a[aria-current="location"]')).toContainText(
+    "祠前相遇",
+  );
+  await event.locator('a[href="#read/9/33"]').click();
+  await expect(page.locator("#part33")).toContainText("祠前相遇");
+  await expect(page.locator("#part33")).toBeInViewport();
+  await expect(page.locator(".reader a[data-guided]")).toHaveCount(0);
+  await page.locator("#back").click();
+  await expect(event).toBeInViewport();
+});
+
 test("搜索与浏览器后退", async ({ page }) => {
   await page.goto("/#search");
   await page.locator("#searchInput").fill("墨鱼");
