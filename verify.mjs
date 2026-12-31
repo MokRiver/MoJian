@@ -196,6 +196,15 @@ $("#searchInput").value = "墨鱼";
 $("#searchInput").dispatchEvent(new window.Event("input", { bubbles: true }));
 await tick();
 assert.equal(document.querySelectorAll("#hits a").length, 20);
+const firstHit = $("#hits a").hash;
+assert.equal(document.querySelectorAll("#hits nav").length, 2);
+$('#hits nav:first-of-type [data-page="1"]').click();
+await tick();
+assert.notEqual($("#hits a").hash, firstHit);
+assert.equal(document.activeElement, $("#hits a"));
+$('#hits nav:last-of-type [data-page="-1"]').click();
+await tick();
+assert.equal($("#hits a").hash, firstHit);
 while (true) {
   assert(!$('#hits a[href^="#read/5/"]'));
   const next = $('[data-page="1"]');

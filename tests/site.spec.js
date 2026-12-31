@@ -114,8 +114,14 @@ test("搜索按需取一次索引，翻页返回与新词重置", async ({ page 
   const input = page.locator("#searchInput");
   await input.fill("墨鱼");
   await expect(page.locator("#hits a")).toHaveCount(20);
-  await page.locator('[data-page="1"]').click();
-  await expect(page.locator('[data-page="-1"]')).toBeEnabled();
+  const next = page.locator('[data-page="1"]');
+  const previous = page.locator('[data-page="-1"]');
+  await expect(next).toHaveCount(2);
+  await expect(previous).toHaveCount(2);
+  await next.first().click();
+  await expect(page.locator("#hits a").first()).toBeFocused();
+  await expect(previous.first()).toBeEnabled();
+  await expect(previous.last()).toBeEnabled();
   expect(requests.filter((x) => x.includes("/articles/"))).toHaveLength(0);
   expect(requests.filter((x) => x.includes("/assets/"))).toHaveLength(1);
   const link = page.locator("#hits a").first(),
@@ -125,7 +131,8 @@ test("搜索按需取一次索引，翻页返回与新词重置", async ({ page 
   await page.goBack();
   await expect(link).toHaveAttribute("href", href);
   await input.fill("墨何");
-  await expect(page.locator('[data-page="-1"]')).toBeDisabled();
+  await expect(previous.first()).toBeDisabled();
+  await expect(previous.last()).toBeDisabled();
 });
 
 test("地点卡片支持键盘打开和退出，地形加载失败仍能阅读", async ({ page }) => {

@@ -98,8 +98,9 @@ async function results() {
         (b < t.length ? "…" : "") +
         "</p></a>";
     }
+  let pager = "";
   if (pages > 1)
-    html +=
+    pager =
       '<nav class="tabs" aria-label="搜索分页"><button class="btn" data-page="-1" ' +
       (page === 0 ? "disabled" : "") +
       ">上一页</button><span>第 " +
@@ -118,7 +119,7 @@ async function results() {
         : "没有匹配的段落，试试更短的关键词。"
       : "输入关键词，或选择上方词条。") +
     "</div>" +
-    html;
+    pager + html + pager;
 }
 document.addEventListener("input", (e) => {
   if (e.target instanceof HTMLInputElement && e.target.id === "searchInput") {
@@ -141,8 +142,12 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.page && !b.disabled) {
     page += Number(b.dataset.page);
-    results();
-    window.scrollTo(0, 0);
+    results().then(() => {
+      const first = $("#hits a");
+      if (!first) return;
+      first.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
   }
   if (b.dataset.term) {
     page = 0;
