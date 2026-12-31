@@ -44,6 +44,11 @@ function toast(text: string) {
   $("#msg")!.textContent = text;
   toastTimer = setTimeout(() => ($("#msg")!.textContent = ""), 1800);
 }
+export function unfinished(id: number) {
+  return recent.find(
+    (r) => r.n === id && r.i > 0 && r.p != null && r.p > 0 && r.p < 100,
+  );
+}
 function resume(id?: number, label = "继续阅读") {
   const r = id === undefined ? recent[0] : recent.find((r) => r.n === id);
   if (!r || !catalog[r.n].parts.includes(r.i)) return "";

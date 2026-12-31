@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+const guide = JSON.parse(readFileSync("content/guide.json", "utf8"));
+const catalog = JSON.parse(readFileSync("content/catalog.json", "utf8"));
 const chronology = JSON.parse(readFileSync("content/chronology.json", "utf8"));
 import { test, expect } from "@playwright/test";
 
@@ -7,11 +9,21 @@ test("新读者按推荐顺序连读，刷新后保留，直接进入仍按原�
 }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "新读者指南", exact: true }).click();
-  await expect(page.locator(".guide-list li")).toHaveCount(5);
+  const stories = guide.map(({ slug }) =>
+    catalog.find((entry) => entry.slug === slug && !entry.unlisted),
+  );
+  await expect(page.locator(".guide-list li")).toHaveCount(guide.length);
+  await expect(page.locator(".guide-list h2")).toHaveText(
+    stories.map((entry) => entry.title),
+  );
   await expect(page.locator(".guide-notes p")).toBeVisible();
   await page.getByRole("link", { name: /从这里开始/ }).click();
   await expect(page.locator("article h1")).toHaveText("纸上有鱼");
   await page.reload();
+  const dragon = page.getByRole("link", { name: /下一篇 · 画龙/ });
+  await expect(dragon).toHaveAttribute("href", "#read/9");
+  await dragon.click();
+  await expect(page.locator("article h1")).toHaveText("画龙");
   const next = page.getByRole("link", { name: /下一篇 · 同路/ });
   await expect(next).toHaveAttribute("href", "#read/3");
   await next.click();
@@ -104,4 +116,55 @@ test("年表分组、窄屏布局与事件链接", async ({ page }) => {
   await expect(page.locator("#event-bottle")).toBeInViewport();
   await page.locator('#event-bottle a[href="#read/4"]').click();
   await expect(page.locator("article h1")).toHaveText("瓶中山");
+});
+
+test("指南可从有效段落续读，跳章后保留连读顺序", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "ink.recent",
+      JSON.stringify([
+        { n: 9, i: 999999, p: 88 },
+        { n: 9, i: 94, p: 27 },
+        { n: 3, i: 1, p: 0 },
+        { n: 5, i: 2, p: 35 },
+        { n: 7, i: 110, p: 100 },
+      ]),
+    );
+  });
+  await page.goto("/#guide");
+  const list = page.locator(".guide-list");
+  await expect(list.getByText(/继续阅读/)).toHaveCount(1);
+  await expect(list.getByText("从头阅读")).toHaveAttribute("href", "#read/9");
+  await expect(page.locator(".guide-notes")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await list.getByText("继续阅读 · 27%").click();
+  await expect(page.locator("#part94")).toBeInViewport();
+  await page.locator('.readbar a[href="#toc/9"]').click();
+  await page.locator('a.row[href="#read/9/33"]').click();
+  await expect(page.locator("#part33")).toBeInViewport();
+  await page.locator('.reader .actions a[data-guided][href="#read/3"]').click();
+  await expect(page.locator("article h1")).toHaveText("同路");
+  await expect(page.locator(".reader .actions a[data-guided]")).toHaveAttribute(
+    "href",
+    "#read/4",
+  );
+});
+
+test("年表中的祠前相遇直达原文章节，不自动进入指南模式", async ({ page }) => {
+  await page.goto("/#world/hualong");
+  const event = page.locator("#event-hualong");
+  await expect(event).toBeInViewport();
+  await expect(event.locator('a[aria-current="location"]')).toContainText(
+    "祠前相遇",
+  );
+  await event.locator('a[href="#read/9/33"]').click();
+  await expect(page.locator("#part33")).toContainText("祠前相遇");
+  await expect(page.locator("#part33")).toBeInViewport();
+  await expect(page.locator(".reader a[data-guided]")).toHaveCount(0);
+  await page.locator("#back").click();
+  await expect(event).toBeInViewport();
 });
